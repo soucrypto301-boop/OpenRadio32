@@ -1,0 +1,261 @@
+
+#include <WiFi.h>
+#include <Audio.h>
+#include <Wire.h>
+#include <U8g2lib.h>
+#include <time.h>
+#include <Preferences.h>
+
+#include "Stations.h"
+#include "EncoderManager.h"
+
+
+//==================================================
+// OpenRadio32 v0.2
+//==================================================
+
+//--------------- WiFi ----------------
+
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password = "";
+
+//--------------- Hora ----------------
+
+const char* ntpServer = "pool.ntp.org";
+const char* tzInfo    = "WET0WEST,M3.5.0/1,M10.5.0";
+
+//--------------- OLED ----------------
+
+#define SDA_PIN 8
+#define SCL_PIN 9
+
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(
+    U8G2_R0,
+    U8X8_PIN_NONE
+);
+
+//--------------- Encoder ----------------
+
+#define ENC_A   10
+#define ENC_B   11
+#define ENC_SW  12
+
+EncoderManager encoder;
+
+//--------------- Audio ----------------
+
+Audio audio;
+Preferences prefs;
+
+int currentStation = 0;
+int selectedStation = 0;
+
+bool stationPending = false;
+unsigned long stationChangeTime = 0;
+
+//---------------- Volume ----------------
+
+int volume = 12;
+
+bool volumeMode = false;
+
+unsigned long volumeTimer = 0;
+
+//==================================================
+
+void drawCentered(int y,const char *txt)
+{
+    int w = oled.getStrWidth(txt);
+    oled.drawStr((128-w)/2,y,txt);
+}
+
+void drawScreen()
+{
+    struct tm timeinfo;
+    char hora[9];
+
+    oled.clearBuffer();
+
+    if (getLocalTime(&timeinfo))
+    {
+        strftime(hora, sizeof(hora), "%H:%M:%S", &timeinfo);
+        if (volumeMode)
+{
+    char txt[5];
+
+    oled.setFont(u8g2_font_logisoso18_tf);
+    drawCentered(22, hora);
+
+    oled.setFont(u8g2_font_helvB14_tf);
+    drawCentered(42, "VOLUME");
+
+    int barWidth = map(volume, 0, 21, 0, 100);
+
+    oled.drawFrame(14, 48, 100, 10);
+    oled.drawBox(14, 48, barWidth, 10);
+
+    sprintf(txt, "%02d", volume);
+
+    oled.setFont(u8g2_font_6x12_tf);
+    drawCentered(62, txt);
+
+    oled.sendBuffer();   
+
+    return;
+}
+
+        oled.setFont(u8g2_font_logisoso18_tf);
+        drawCentered(22, hora);
+    }
+
+    oled.setFont(u8g2_font_helvB14_tf);
+    drawCentered(42, stations[selectedStation].name);
+
+    if (stationPending)
+    {
+        oled.setFont(u8g2_font_6x12_tf);
+        drawCentered(60, "A selecionar...");
+    }
+
+    oled.sendBuffer();
+}
+
+void connectStation()
+{
+    currentStation = selectedStation;
+
+    Serial.print("Ligar: ");
+    Serial.println(stations[currentStation].name);
+
+    audio.connecttohost(stations[currentStation].url);
+}
+
+//==================================================
+
+void setup()
+{
+    Serial.begin(115200);
+    delay(500);
+
+    Wire.begin(SDA_PIN,SCL_PIN);
+    oled.begin();
+
+    oled.clearBuffer();
+    oled.setFont(u8g2_font_helvB12_tf);
+    drawCentered(18,"OpenRadio32");
+    drawCentered(40,"Arranque...");
+    oled.sendBuffer();
+
+    encoder.begin(ENC_A, ENC_B, ENC_SW);
+
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(ssid,password);
+
+    while(WiFi.status()!=WL_CONNECTED)
+    {
+        delay(300);
+        Serial.print(".");
+    }
+
+    Serial.println();
+    Serial.println("WiFi OK");
+
+    configTzTime(tzInfo, ntpServer);
+
+    audio.setPinout(5,6,7);
+
+    // Inicializa a memória
+    
+    prefs.begin("radio", false);
+
+// Lê o último volume gravado
+volume = prefs.getInt("volume", 12);
+
+Serial.print("Volume carregado = ");
+Serial.println(volume);
+
+audio.setVolume(volume);
+
+// Liga à estação
+connectStation();
+
+// Atualiza o OLED
+drawScreen();
+
+}    
+void loop()
+{
+    audio.loop();
+
+    // Entrar no modo Volume
+
+if (encoder.pressed())
+{
+    volumeMode = !volumeMode;
+
+    volumeTimer = millis();
+
+    if (volumeMode)
+        Serial.println("Modo Volume");
+
+    else
+        Serial.println("Modo Radio");
+}
+
+    int step = encoder.read();
+
+if(step != 0)
+{
+    if(volumeMode)
+    {
+        volume += step;
+
+        if(volume < 0)
+            volume = 0;
+
+        if(volume > 21)
+            volume = 21;
+
+        audio.setVolume(volume);
+        prefs.putInt("volume", volume);
+
+        drawScreen();
+
+        volumeTimer = millis();
+    }
+    else
+    {
+        selectedStation += step;
+
+        if(selectedStation < 0)
+            selectedStation = stationCount - 1;
+
+        if(selectedStation >= stationCount)
+            selectedStation = 0;
+
+        stationPending = true;
+        stationChangeTime = millis();
+
+        drawScreen();
+    }
+}
+
+    if(stationPending && (millis() - stationChangeTime >= 2000))
+    {
+        stationPending = false;
+        connectStation();
+        drawScreen();
+    }
+
+    static unsigned long t = 0;
+    if(millis() - t >= 1000)
+    {
+        t = millis();
+        drawScreen();
+    }
+    if (volumeMode && (millis() - volumeTimer > 3000))
+{
+    volumeMode = false;
+    drawScreen();
+}
+}
