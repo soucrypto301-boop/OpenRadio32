@@ -27,7 +27,17 @@ Station stations[] =
     {
         "LM Radio",
         "http://edge.iono.fm/xice/392_medium.aac"
-    }
+    },
+
+    {
+        "Groove Salad",
+        "https://ice2.somafm.com/groovesalad-128-mp3"
+    },
+
+    {
+    "Radio Paradise",
+    "https://stream.radioparadise.com/mp3-128"
+}
 };
 
 

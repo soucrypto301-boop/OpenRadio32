@@ -50,6 +50,14 @@ Preferences prefs;
 int currentStation = 0;
 int selectedStation = 0;
 
+//---------------- Metadata ----------------
+
+String stationName = "";
+String streamTitle = "";
+String streamDescription = "";
+String artist = "";
+String song = "";
+
 bool stationPending = false;
 unsigned long stationChangeTime = 0;
 
@@ -208,6 +216,57 @@ bool connectWiFi()
     return false;
 }
 
+void splitStreamTitle()
+{
+    artist = "";
+    song = "";
+
+    int p = streamTitle.indexOf(" - ");
+
+    if (p > 0)
+    {
+        artist = streamTitle.substring(0, p);
+        song = streamTitle.substring(p + 3);
+    }
+    else
+    {
+        song = streamTitle;
+    }
+}
+
+
+void audioInfo(Audio::msg_t m)
+{
+    Serial.print("[");
+    Serial.print(m.s);
+    Serial.print("] ");
+    Serial.println(m.msg);
+
+    if (strcmp(m.s, "station_name") == 0)
+    {
+        stationName = m.msg;
+    }
+    else if (strcmp(m.s, "streamtitle") == 0)
+    {
+        streamTitle = m.msg;
+
+        splitStreamTitle();
+
+        Serial.println();
+        Serial.println("========== NOW PLAYING ==========");
+        Serial.print("Artist : ");
+        Serial.println(artist);
+        Serial.print("Song   : ");
+        Serial.println(song);
+        Serial.println("================================");
+    }
+    else if (strcmp(m.s, "icy_description") == 0)
+    {
+        streamDescription = m.msg;
+    }
+}
+ 
+
 void setup()
 {
     Serial.begin(115200);
@@ -237,6 +296,8 @@ oled.sendBuffer();
     configTzTime(tzInfo, ntpServer);
 
     audio.setPinout(5,6,7);
+
+    Audio::audio_info_callback = audioInfo;
 
     // Inicializa a memória
     
