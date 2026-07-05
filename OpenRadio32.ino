@@ -57,7 +57,8 @@ unsigned long stationChangeTime = 0;
 
 int volume = 12;
 
-bool volumeMode = false;
+bool stationMode = false;
+bool volumePopup = false;
 
 unsigned long volumeTimer = 0;
 
@@ -79,7 +80,8 @@ void drawScreen()
     if (getLocalTime(&timeinfo))
     {
         strftime(hora, sizeof(hora), "%H:%M:%S", &timeinfo);
-        if (volumeMode)
+        
+        if (volumePopup)
 {
     char txt[5];
 
@@ -99,7 +101,23 @@ void drawScreen()
     oled.setFont(u8g2_font_6x12_tf);
     drawCentered(62, txt);
 
-    oled.sendBuffer();   
+    oled.sendBuffer();
+
+    return;
+}
+        
+        if (stationMode)
+{
+    oled.setFont(u8g2_font_logisoso18_tf);
+    drawCentered(22, hora);
+
+    oled.setFont(u8g2_font_6x12_tf);
+    drawCentered(42, "ESTACAO");
+
+    oled.setFont(u8g2_font_helvB14_tf);
+    drawCentered(62, stations[selectedStation].name);
+
+    oled.sendBuffer();
 
     return;
 }
@@ -191,22 +209,38 @@ void loop()
 
 if (encoder.pressed())
 {
-    volumeMode = !volumeMode;
+    stationMode = !stationMode;
 
     volumeTimer = millis();
 
-    if (volumeMode)
-        Serial.println("Modo Volume");
-
+    if (stationMode)
+        Serial.println("Selecionar Estacao");
     else
         Serial.println("Modo Radio");
+
+    drawScreen();
 }
 
     int step = encoder.read();
 
 if(step != 0)
 {
-    if(volumeMode)
+    if(stationMode)
+    {
+        selectedStation += step;
+
+        if(selectedStation < 0)
+            selectedStation = stationCount - 1;
+
+        if(selectedStation >= stationCount)
+            selectedStation = 0;
+
+        stationPending = true;
+        stationChangeTime = millis();
+
+        drawScreen();
+    }
+    else
     {
         volume += step;
 
@@ -219,22 +253,8 @@ if(step != 0)
         audio.setVolume(volume);
         prefs.putInt("volume", volume);
 
-        drawScreen();
-
+        volumePopup = true;
         volumeTimer = millis();
-    }
-    else
-    {
-        selectedStation += step;
-
-        if(selectedStation < 0)
-            selectedStation = stationCount - 1;
-
-        if(selectedStation >= stationCount)
-            selectedStation = 0;
-
-        stationPending = true;
-        stationChangeTime = millis();
 
         drawScreen();
     }
@@ -253,9 +273,14 @@ if(step != 0)
         t = millis();
         drawScreen();
     }
-    if (volumeMode && (millis() - volumeTimer > 3000))
+    if (stationMode && (millis() - volumeTimer > 3000))
 {
-    volumeMode = false;
+    stationMode = false;
+    drawScreen();
+}
+if (volumePopup && (millis() - volumeTimer > 3000))
+{
+    volumePopup = false;
     drawScreen();
 }
 }

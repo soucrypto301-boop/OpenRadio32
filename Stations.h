@@ -20,7 +20,7 @@ Station stations[] =
     },
 
     {
-        "OC.PACIFICO",
+        "Oceano FM",
         "http://playerservices.streamtheworld.com/api/livestream-redirect/OCEANPACIFIC_SC"
     }
 };
