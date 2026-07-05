@@ -11,7 +11,7 @@ Station stations[] =
 {
     {
         "TSF",
-        "https://tsfdirecto.tsf.pt/tsfdirecto.mp3"
+        "http://directo.tsf.pt:8181/tsfdirecto.mp3"
     },
 
     {
@@ -22,6 +22,11 @@ Station stations[] =
     {
         "Oceano FM",
         "http://playerservices.streamtheworld.com/api/livestream-redirect/OCEANPACIFIC_SC"
+    },
+    
+    {
+        "LM Radio",
+        "http://edge.iono.fm/xice/392_medium.aac"
     }
 };
 

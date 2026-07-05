@@ -160,21 +160,69 @@ void setup()
     oled.begin();
 
     oled.clearBuffer();
-    oled.setFont(u8g2_font_helvB12_tf);
-    drawCentered(18,"OpenRadio32");
-    drawCentered(40,"Arranque...");
-    oled.sendBuffer();
+
+oled.setFont(u8g2_font_helvB12_tf);
+drawCentered(20, "OpenRadio32");
+
+oled.setFont(u8g2_font_helvB10_tf);
+drawCentered(44, "LIGAR");
+
+oled.sendBuffer();
 
     encoder.begin(ENC_A, ENC_B, ENC_SW);
 
     WiFi.mode(WIFI_STA);
-    WiFi.begin(ssid,password);
+WiFi.persistent(false);
+WiFi.setAutoReconnect(true);
 
-    while(WiFi.status()!=WL_CONNECTED)
+while (WiFi.status() != WL_CONNECTED)
+{
+    oled.clearBuffer();
+
+    oled.setFont(u8g2_font_helvB12_tf);
+    drawCentered(20, "OpenRadio32");
+
+    oled.setFont(u8g2_font_helvB10_tf);
+    drawCentered(44, "WiFi...");
+
+    oled.sendBuffer();
+
+    Serial.println("Connecting WiFi...");
+
+    WiFi.disconnect(true);
+    delay(500);
+
+    WiFi.begin(ssid, password);
+
+    unsigned long t0 = millis();
+
+    while ((millis() - t0) < 10000)
     {
-        delay(300);
+        if (WiFi.status() == WL_CONNECTED)
+        {
+            Serial.println("WiFi OK");
+            break;
+        }
+
+        delay(250);
         Serial.print(".");
     }
+
+    if (WiFi.status() != WL_CONNECTED)
+    {
+        Serial.println();
+        Serial.println("Retrying...");
+
+        oled.clearBuffer();
+        oled.setFont(u8g2_font_helvB12_tf);
+        drawCentered(20, "OpenRadio32");
+        oled.setFont(u8g2_font_helvB10_tf);
+        drawCentered(44, "Nova tentativa");
+        oled.sendBuffer();
+
+        delay(2000);
+    }
+}
 
     Serial.println();
     Serial.println("WiFi OK");
