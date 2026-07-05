@@ -112,7 +112,7 @@ void drawScreen()
     drawCentered(22, hora);
 
     oled.setFont(u8g2_font_6x12_tf);
-    drawCentered(42, "ESTACAO");
+    drawCentered(42, "SINTONIZAR");
 
     oled.setFont(u8g2_font_helvB14_tf);
     drawCentered(62, stations[selectedStation].name);
@@ -154,6 +154,7 @@ void setup()
 {
     Serial.begin(115200);
     delay(500);
+    Serial.println("===== OpenRadio32 =====");
 
     Wire.begin(SDA_PIN,SCL_PIN);
     oled.begin();
@@ -193,6 +194,10 @@ Serial.print("Volume carregado = ");
 Serial.println(volume);
 
 audio.setVolume(volume);
+
+// Lê a última estação
+currentStation = prefs.getInt("station", 0);
+selectedStation = currentStation;
 
 // Liga à estação
 connectStation();
@@ -261,11 +266,18 @@ if(step != 0)
 }
 
     if(stationPending && (millis() - stationChangeTime >= 2000))
-    {
-        stationPending = false;
-        connectStation();
-        drawScreen();
-    }
+{
+    stationPending = false;
+
+    // A estação escolhida passa a ser a atual
+    currentStation = selectedStation;
+
+    // Guarda na memória
+    prefs.putInt("station", currentStation);
+
+    connectStation();
+    drawScreen();
+}
 
     static unsigned long t = 0;
     if(millis() - t >= 1000)
@@ -283,4 +295,27 @@ if (volumePopup && (millis() - volumeTimer > 3000))
     volumePopup = false;
     drawScreen();
 }
+}
+void audio_info(const char *info)
+{
+    Serial.print("INFO: ");
+    Serial.println(info);
+}
+
+void audio_showstation(const char *info)
+{
+    Serial.print("STATION: ");
+    Serial.println(info);
+}
+
+void audio_showstreamtitle(const char *info)
+{
+    Serial.print("TITLE: ");
+    Serial.println(info);
+}
+
+void audio_bitrate(const char *info)
+{
+    Serial.print("BITRATE: ");
+    Serial.println(info);
 }
