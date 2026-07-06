@@ -28,7 +28,14 @@ Station stations[] =
         "LM Radio",
         "http://edge.iono.fm/xice/392_medium.aac"
     },
-
+    {
+        "ComérçialÀ",
+        "https://stream-icy.bauermedia.pt/comercial.aac"
+    },
+{
+        "Linn Jazz",
+        "http://radio.linn.co.uk:8000/autodj"
+    },
     {
         "Groove Salad",
         "https://ice2.somafm.com/groovesalad-128-mp3"

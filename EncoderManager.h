@@ -11,7 +11,9 @@ public:
 
     int read();          // +1, -1 ou 0
 
-    bool pressed();      // true apenas uma vez por clique
+    bool pressed();      // clique simples
+
+    bool doublePressed(); // duplo clique
 
 private:
 
@@ -24,6 +26,10 @@ private:
     bool lastKey;
 
     unsigned long lastStep = 0;
+
+    unsigned long lastClickTime = 0;
+
+    bool doubleClickDetected = false;
 };
 
 #endif

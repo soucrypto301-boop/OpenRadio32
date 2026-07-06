@@ -49,11 +49,32 @@ bool EncoderManager::pressed()
 
     if (lastKey == HIGH && state == LOW)
     {
+        unsigned long now = millis();
+
+        if (now - lastClickTime < 350)
+        {
+            doubleClickDetected = true;
+        }
+
+        lastClickTime = now;
+
         lastKey = state;
+
         return true;
     }
 
     lastKey = state;
+
+    return false;
+}
+
+bool EncoderManager::doublePressed()
+{
+    if (doubleClickDetected)
+    {
+        doubleClickDetected = false;
+        return true;
+    }
 
     return false;
 }

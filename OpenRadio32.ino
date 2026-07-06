@@ -68,18 +68,43 @@ int volume = 12;
 bool stationMode = false;
 bool volumePopup = false;
 
+bool showMetadata = false;
+unsigned long metadataTimer = 0;
+
 unsigned long volumeTimer = 0;
 
 //==================================================
 
-void drawCentered(int y,const char *txt)
+void drawCentered(int y, const char *txt)
 {
-    int w = oled.getStrWidth(txt);
-    oled.drawStr((128-w)/2,y,txt);
+    int w = oled.getUTF8Width(txt);
+    oled.drawUTF8((128 - w) / 2, y, txt);
+}
+
+void drawNowPlaying()
+{
+    oled.clearBuffer();
+
+    oled.setFont(u8g2_font_helvB10_tf);
+    drawCentered(14, "EMISSAO");
+
+    oled.setFont(u8g2_font_helvB08_tf);
+    drawCentered(34, artist.c_str());
+
+    oled.setFont(u8g2_font_6x12_tf);
+    drawCentered(56, song.c_str());
+
+    oled.sendBuffer();
 }
 
 void drawScreen()
 {
+        if (showMetadata)
+    {
+        drawNowPlaying();
+        return;
+    }
+    
     struct tm timeinfo;
     char hora[9];
 
@@ -252,6 +277,11 @@ void audioInfo(Audio::msg_t m)
 
         splitStreamTitle();
 
+        showMetadata = true;
+        metadataTimer = millis();
+
+        drawScreen();
+
         Serial.println();
         Serial.println("========== NOW PLAYING ==========");
         Serial.print("Artist : ");
@@ -275,6 +305,7 @@ void setup()
 
     Wire.begin(SDA_PIN,SCL_PIN);
     oled.begin();
+    oled.enableUTF8Print();
 
     oled.clearBuffer();
 
@@ -411,7 +442,15 @@ if (volumePopup && (millis() - volumeTimer > 3000))
     volumePopup = false;
     drawScreen();
 }
+
+if (showMetadata && millis() - metadataTimer >= 5000)
+{
+    showMetadata = false;
+    drawScreen();
 }
+
+}
+
 void audio_info(const char *info)
 {
     Serial.print("INFO: ");
