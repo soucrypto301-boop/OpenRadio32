@@ -47,23 +47,40 @@ bool EncoderManager::pressed()
 {
     bool state = digitalRead(keyPin);
 
-    if (lastKey == HIGH && state == LOW)
+    // Deteta o momento em que o botão é premido
+    if (state == LOW && !buttonPressed)
     {
-        unsigned long now = millis();
+        buttonPressed = true;
 
-        if (now - lastClickTime < 350)
+        if (clickPending)
         {
-            doubleClickDetected = true;
+            // Segundo clique dentro do tempo
+            if (millis() - clickStart < 300)
+            {
+                doubleClickDetected = true;
+                clickPending = false;
+            }
         }
-
-        lastClickTime = now;
-
-        lastKey = state;
-
-        return true;
+        else
+        {
+            // Primeiro clique
+            clickPending = true;
+            clickStart = millis();
+        }
     }
 
-    lastKey = state;
+    // Botão libertado
+    if (state == HIGH)
+    {
+        buttonPressed = false;
+    }
+
+    // Passaram 300 ms e não houve segundo clique
+    if (clickPending && (millis() - clickStart >= 300))
+    {
+        clickPending = false;
+        return true;
+    }
 
     return false;
 }

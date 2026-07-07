@@ -4,6 +4,7 @@
 #include <ESP32Encoder.h>
 #include <Arduino.h>
 
+
 class EncoderManager
 {
 public:
@@ -28,8 +29,11 @@ private:
     unsigned long lastStep = 0;
 
     unsigned long lastClickTime = 0;
+    unsigned long clickStart = 0;
 
     bool doubleClickDetected = false;
+    bool clickPending = false;
+    bool buttonPressed = false;
 };
 
 #endif

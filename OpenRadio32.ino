@@ -275,6 +275,9 @@ void audioInfo(Audio::msg_t m)
     {
         streamTitle = m.msg;
 
+        Serial.print("RAW: ");
+        Serial.println(streamTitle);
+
         splitStreamTitle();
 
         showMetadata = true;
@@ -352,6 +355,12 @@ connectStation();
 // Atualiza o OLED
 drawScreen();
 
+// ---------- Double Click ----------
+unsigned long lastClickTime = 0;
+bool waitingSecondClick = false;
+
+const unsigned long DOUBLE_CLICK_TIME = 300;
+
 }    
 void loop()
 {
@@ -359,7 +368,16 @@ void loop()
 
     // Entrar no modo Volume
 
-if (encoder.pressed())
+if (encoder.doublePressed())
+{
+    Serial.println("Duplo Clique");
+
+    showMetadata = true;
+    metadataTimer = millis();
+
+    drawScreen();
+}
+else if (encoder.pressed())
 {
     stationMode = !stationMode;
 

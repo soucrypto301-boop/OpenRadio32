@@ -29,7 +29,7 @@ Station stations[] =
         "http://edge.iono.fm/xice/392_medium.aac"
     },
     {
-        "ComérçialÀ",
+        "Comercial",
         "https://stream-icy.bauermedia.pt/comercial.aac"
     },
 {
