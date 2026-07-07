@@ -1,0 +1,46 @@
+# 📻 OpenRadio32
+
+## ✅ Version 0.3 Core Radio
+
+- [x] Internet Radio
+- [x] OLED
+- [x] WiFi
+- [x] NTP
+- [x] Now Playing
+- [x] Encoder Double Click
+
+---
+
+## 🚧 Version 0.4 Metadata
+
+- [ ] Smart Scroll
+- [ ] Clear Metadata
+- [ ] Station Metadata Parser
+- [ ] Station Fallback
+
+---
+
+## 🔜 Version 0.5 InfoCards
+
+- [ ] Weather
+- [ ] Station Genre
+- [ ] RSSI
+- [ ] Clock
+
+---
+
+## 🌐 Version 0.6 Web Application
+
+- [ ] Configuration
+- [ ] OTA Update
+- [ ] Alarm
+- [ ] Sleep Timer
+
+---
+
+## 🚀 Version 1.0
+
+- [ ] Documentation
+- [ ] Enclosure
+- [ ] User Manual
+- [ ] Release
