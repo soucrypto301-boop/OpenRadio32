@@ -389,6 +389,7 @@ if(step != 0)
 
         stationPending = true;
         stationChangeTime = millis();
+        volumeTimer = millis();
 
         drawScreen();
     }
