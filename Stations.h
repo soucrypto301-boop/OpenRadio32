@@ -26,7 +26,7 @@ Station stations[] =
     
     {
         "LM Radio",
-        "http://edge.iono.fm/xice/392_medium.aac"
+        "http://stream.zeno.fm/5crw3unwdf8uv"
     },
     {
         "Comercial",

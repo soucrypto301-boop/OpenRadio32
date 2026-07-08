@@ -53,6 +53,7 @@ int selectedStation = 0;
 //---------------- Metadata ----------------
 
 String stationName = "";
+String stationGenre = "";
 String streamTitle = "";
 String streamDescription = "";
 String artist = "";
@@ -81,6 +82,20 @@ void drawCentered(int y, const char *txt)
     oled.drawUTF8((128 - w) / 2, y, txt);
 }
 
+void drawSmartText(int y, const char *txt)
+{
+    int w = oled.getUTF8Width(txt);
+
+    if (w <= 128)
+    {
+        drawCentered(y, txt);
+        return;
+    }
+
+    // Scroll (a implementar no próximo passo)
+    oled.drawUTF8(0, y, txt);
+}
+
 void drawNowPlaying()
 {
     oled.clearBuffer();
@@ -88,11 +103,35 @@ void drawNowPlaying()
     oled.setFont(u8g2_font_helvB10_tf);
     drawCentered(14, "EMISSAO");
 
-    oled.setFont(u8g2_font_helvB08_tf);
-    drawCentered(34, artist.c_str());
+    if (!artist.isEmpty() || !song.isEmpty())
+    {
+        oled.setFont(u8g2_font_helvB08_tf);
+        drawSmartText(34, artist.c_str());
 
-    oled.setFont(u8g2_font_6x12_tf);
-    drawCentered(56, song.c_str());
+        oled.setFont(u8g2_font_6x12_tf);
+        drawSmartText(56, song.c_str());
+    }
+    else
+    {
+        oled.setFont(u8g2_font_helvB08_tf);
+
+        if (!streamDescription.isEmpty() &&
+    streamDescription != "Unspecified description")
+{
+    drawCentered(34, streamDescription.c_str());
+}
+else if (!stationName.isEmpty())
+{
+    drawCentered(34, stationName.c_str());
+}
+else
+{
+    drawCentered(34, stations[currentStation].name);
+}
+
+        oled.setFont(u8g2_font_6x12_tf);
+        drawCentered(56, "Sem metadados");
+    }
 
     oled.sendBuffer();
 }
@@ -174,6 +213,14 @@ void drawScreen()
 void connectStation()
 {
     currentStation = selectedStation;
+
+    // Limpar toda a informação da estação anterior
+    stationName = "";
+    streamDescription = "";
+    streamTitle = "";
+    artist = "";
+    song = "";
+    showMetadata = false;
 
     Serial.print("Ligar: ");
     Serial.println(stations[currentStation].name);
@@ -474,12 +521,17 @@ void audio_info(const char *info)
 {
     Serial.print("INFO: ");
     Serial.println(info);
-}
 
-void audio_showstation(const char *info)
-{
-    Serial.print("STATION: ");
-    Serial.println(info);
+    String txt = info;
+
+    if (txt.startsWith("icy-genre:"))
+    {
+        stationGenre = txt.substring(10);
+        stationGenre.trim();
+
+        Serial.print("Genre: ");
+        Serial.println(stationGenre);
+    }
 }
 
 void audio_showstreamtitle(const char *info)
