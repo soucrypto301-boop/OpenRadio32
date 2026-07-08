@@ -26,13 +26,13 @@ Station stations[] =
     
     {
         "LM Radio",
-        "http://stream.zeno.fm/5crw3unwdf8uv"
+        "https://edge.iono.fm/xice/392_medium.mp3"
     },
     {
         "Comercial",
         "https://stream-icy.bauermedia.pt/comercial.aac"
     },
-{
+    {
         "Linn Jazz",
         "http://radio.linn.co.uk:8000/autodj"
     },
@@ -40,10 +40,14 @@ Station stations[] =
         "Groove Salad",
         "https://ice2.somafm.com/groovesalad-128-mp3"
     },
+    {
+        "RDP1",
+        "http://radiocast.rtp.pt/antena180a.mp3"
+    },
 
     {
-    "Radio Paradise",
-    "https://stream.radioparadise.com/mp3-128"
+        "Radio Paradise",
+        "https://stream.radioparadise.com/mp3-128"
 }
 };
 

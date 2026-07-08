@@ -9,6 +9,8 @@
 #include "Stations.h"
 #include "EncoderManager.h"
 
+#include <Adafruit_NeoPixel.h>
+
 
 //==================================================
 // OpenRadio32 v0.2
@@ -42,6 +44,13 @@ U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(
 
 EncoderManager encoder;
 
+//---------------- RGB LED ----------------
+
+#define RGB_PIN   48
+#define RGB_LEDS  1
+
+Adafruit_NeoPixel rgb(RGB_LEDS, RGB_PIN, NEO_GRB + NEO_KHZ800);
+
 //--------------- Audio ----------------
 
 Audio audio;
@@ -73,6 +82,10 @@ bool showMetadata = false;
 unsigned long metadataTimer = 0;
 
 unsigned long volumeTimer = 0;
+
+//---------------- Scroll ----------------
+
+unsigned long scrollTimer = 0;
 
 //==================================================
 
@@ -346,12 +359,40 @@ void audioInfo(Audio::msg_t m)
     }
 }
  
+ void rgbOff()
+{
+    rgb.clear();
+    rgb.show();
+}
+
+void rgbRed()
+{
+    rgb.setPixelColor(0, rgb.Color(255, 0, 0));
+    rgb.show();
+}
+
+void rgbGreen()
+{
+    rgb.setPixelColor(0, rgb.Color(0, 255, 0));
+    rgb.show();
+}
+
+void rgbBlue()
+{
+    rgb.setPixelColor(0, rgb.Color(0, 0, 255));
+    rgb.show();
+}
 
 void setup()
 {
     Serial.begin(115200);
     delay(500);
     Serial.println("===== OpenRadio32 =====");
+
+    rgb.begin();
+    rgb.setBrightness(255);   // Brilho máximo
+    rgb.clear();
+    rgb.show();
 
     Wire.begin(SDA_PIN,SCL_PIN);
     oled.begin();
@@ -407,6 +448,8 @@ unsigned long lastClickTime = 0;
 bool waitingSecondClick = false;
 
 const unsigned long DOUBLE_CLICK_TIME = 300;
+
+rgbRed();
 
 }    
 void loop()
