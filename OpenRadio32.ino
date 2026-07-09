@@ -13,6 +13,8 @@
 
 #include "LedManager.h"
 
+#include "ScrollManager.h"
+
 //==================================================
 // OpenRadio32 v0.2
 //==================================================
@@ -54,6 +56,8 @@ EncoderManager encoder;
 
 Adafruit_NeoPixel rgb(RGB_LEDS, RGB_PIN, NEO_GRB + NEO_KHZ800);
 LedManager ledManager(RGB_PIN, RGB_LEDS);
+
+ScrollManager scrollManager;
 
 //--------------- Audio ----------------
 
@@ -427,6 +431,8 @@ void setup()
     delay(500);
     Serial.println("===== OpenRadio32 =====");
 
+    
+
     rgb.begin();
     ledManager.begin();
     rgb.setBrightness(255);   // Brilho máximo
@@ -436,6 +442,9 @@ void setup()
     Wire.begin(SDA_PIN,SCL_PIN);
     oled.begin();
     oled.enableUTF8Print();
+
+    scrollManager.begin(&oled);
+    scrollManager.setText("Teste");
 
     oled.clearBuffer();
 
