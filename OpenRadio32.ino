@@ -11,6 +11,7 @@
 
 #include <Adafruit_NeoPixel.h>
 
+#include "LedManager.h"
 
 //==================================================
 // OpenRadio32 v0.2
@@ -46,10 +47,13 @@ EncoderManager encoder;
 
 //---------------- RGB LED ----------------
 
+
+
 #define RGB_PIN   48
 #define RGB_LEDS  1
 
 Adafruit_NeoPixel rgb(RGB_LEDS, RGB_PIN, NEO_GRB + NEO_KHZ800);
+LedManager ledManager(RGB_PIN, RGB_LEDS);
 
 //--------------- Audio ----------------
 
@@ -226,6 +230,7 @@ void drawScreen()
 void connectStation()
 {
     currentStation = selectedStation;
+    ledManager.setState(LED_TUNING);
 
     // Limpar toda a informação da estação anterior
     stationName = "";
@@ -245,6 +250,8 @@ void connectStation()
 
 bool connectWiFi()
 {
+    ledManager.setState(LED_WIFI);
+
     WiFi.mode(WIFI_STA);
     WiFi.persistent(false);
     WiFi.setAutoReconnect(true);
@@ -274,6 +281,8 @@ bool connectWiFi()
         {
             if (WiFi.status() == WL_CONNECTED)
             {
+                ledManager.setState(LED_CONNECTED);
+
                 Serial.println("[WiFi] Connected");
                 return true;
             }
@@ -357,7 +366,16 @@ void audioInfo(Audio::msg_t m)
     {
         streamDescription = m.msg;
     }
+
+    else if (strcmp(m.s, "info") == 0)
+    {
+    if (strcmp(m.msg, "stream ready") == 0)
+    {
+        ledManager.setState(LED_PLAYING);
+    }
 }
+}
+
  
  void rgbOff()
 {
@@ -383,6 +401,26 @@ void rgbBlue()
     rgb.show();
 }
 
+void rgbYellow()
+{
+    rgb.setPixelColor(0, rgb.Color(255, 180, 0));
+    rgb.show();
+}
+
+void rgbPurple()
+{
+    rgb.setPixelColor(0, rgb.Color(180, 0, 255));
+    rgb.show();
+}
+
+void rgbWhite()
+{
+    rgb.setPixelColor(0, rgb.Color(255, 255, 255));
+    rgb.show();
+}
+
+
+
 void setup()
 {
     Serial.begin(115200);
@@ -390,6 +428,7 @@ void setup()
     Serial.println("===== OpenRadio32 =====");
 
     rgb.begin();
+    ledManager.begin();
     rgb.setBrightness(255);   // Brilho máximo
     rgb.clear();
     rgb.show();
@@ -449,7 +488,7 @@ bool waitingSecondClick = false;
 
 const unsigned long DOUBLE_CLICK_TIME = 300;
 
-rgbRed();
+ledManager.setState(LED_BOOT);
 
 }    
 void loop()
