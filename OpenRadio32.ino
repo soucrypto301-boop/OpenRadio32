@@ -502,6 +502,8 @@ ledManager.setState(LED_BOOT);
 }    
 void loop()
 {
+    ledManager.update();
+
     audio.loop();
 
     // Entrar no modo Volume

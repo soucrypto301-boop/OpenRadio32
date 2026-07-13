@@ -24,6 +24,8 @@ public:
 
     void setState(LedState state);
 
+    void update();
+
     void off();
     void red();
     void green();
@@ -37,6 +39,18 @@ private:
     uint16_t _leds;
 
     Adafruit_NeoPixel strip;
+
+    uint8_t brightness;
+    bool increasing;
+    unsigned long lastBreathUpdate;
+
+    uint8_t currentR;
+    uint8_t currentG;
+    uint8_t currentB;
+
+    LedState currentState;
+
+    void setColor(uint8_t r, uint8_t g, uint8_t b);    
 };
 
 #endif

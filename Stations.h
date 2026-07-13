@@ -41,8 +41,20 @@ Station stations[] =
         "https://ice2.somafm.com/groovesalad-128-mp3"
     },
     {
-        "Antena-1",
+        "Antena 1",
         "http://radiocast.rtp.pt/antena180a.mp3"
+    },
+    {
+        "Antena 2",
+        "http://radiocast.rtp.pt/antena280a.mp3"
+    },
+    {
+        "Antena 3",
+        "http://radiocast.rtp.pt/antena380a.mp3"
+    },
+    {
+        "RDPi",
+        "https://radiocast.rtp.pt/rdpint80a.mp3"
     },
 
     {

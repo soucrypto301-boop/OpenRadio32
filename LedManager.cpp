@@ -1,10 +1,17 @@
 #include "LedManager.h"
+#include <math.h>
 
 LedManager::LedManager(uint8_t pin, uint16_t leds)
     : _pin(pin),
       _leds(leds),
       strip(leds, pin, NEO_GRB + NEO_KHZ800)
 {
+    {
+    brightness = 255;
+    increasing = false;
+    lastBreathUpdate = 0;
+    currentState = LED_OFF;
+}
 }
 
 void LedManager::begin()
@@ -16,6 +23,8 @@ void LedManager::begin()
 
 void LedManager::setState(LedState state)
 {
+    currentState = state;
+
     switch(state)
     {
         case LED_OFF:
@@ -39,8 +48,10 @@ void LedManager::setState(LedState state)
             break;
 
         case LED_PLAYING:
-            green();
-            break;
+             brightness = 255;
+             increasing = false;
+             green();
+             break;
 
         case LED_ERROR:
             red();
@@ -53,43 +64,66 @@ void LedManager::off()
     strip.clear();
     strip.show();
 }
-void LedManager::red()
+
+void LedManager::setColor(uint8_t r, uint8_t g, uint8_t b)
 {
+    currentR = r;
+    currentG = g;
+    currentB = b;
+
     strip.clear();
-    strip.setPixelColor(0, strip.Color(255, 0, 0));
+    strip.setBrightness(brightness);
+    strip.setPixelColor(0, strip.Color(r, g, b));
     strip.show();
 }
+
+void LedManager::red()
+{
+    setColor(255, 0, 0);
+}
+
 void LedManager::green()
 {
-    strip.clear();
-    strip.setPixelColor(0, strip.Color(0, 255, 0));
-    strip.show();
+    setColor(0, 255, 0);
 }
 
 void LedManager::blue()
 {
-    strip.clear();
-    strip.setPixelColor(0, strip.Color(0, 0, 255));
-    strip.show();
+    setColor(0, 0, 255);
 }
 
 void LedManager::yellow()
 {
-    strip.clear();
-    strip.setPixelColor(0, strip.Color(255, 180, 0));
-    strip.show();
+    setColor(255, 180, 0);
 }
 
 void LedManager::purple()
 {
-    strip.clear();
-    strip.setPixelColor(0, strip.Color(180, 0, 255));
-    strip.show();
+    setColor(180, 0, 255);
 }
 
 void LedManager::white()
 {
-    strip.clear();
-    strip.setPixelColor(0, strip.Color(255, 255, 255));
+    setColor(255, 255, 255);
+}
+
+void LedManager::update()
+{
+    if (currentState != LED_PLAYING)
+        return;
+
+    const float period = 6000.0f;     // 6 segundos
+    const uint8_t minBrightness = 180;
+    const uint8_t maxBrightness = 255;
+
+    float angle = (2.0f * PI * (millis() % (uint32_t)period)) / period;
+
+    float wave = (sin(angle) + 1.0f) * 0.5f;
+
+    brightness = minBrightness +
+                 wave * (maxBrightness - minBrightness);
+
+    strip.setBrightness(brightness);
+    strip.setPixelColor(0, strip.Color(currentR, currentG, currentB));
     strip.show();
 }
