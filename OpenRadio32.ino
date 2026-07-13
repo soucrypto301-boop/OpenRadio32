@@ -216,11 +216,11 @@ void drawScreen()
 }
 
         oled.setFont(u8g2_font_logisoso18_tf);
-        drawCentered(22, hora);
+        drawCentered(24, hora);
     }
 
-    oled.setFont(u8g2_font_helvB14_tf);
-    drawCentered(42, stations[selectedStation].name);
+    scrollManager.setText(stations[selectedStation].name);
+    scrollManager.draw(44);
 
     if (stationPending)
     {
@@ -444,6 +444,13 @@ void setup()
     oled.enableUTF8Print();
 
     scrollManager.begin(&oled);
+    scrollManager.setFonts(
+    u8g2_font_helvB14_tf,
+    u8g2_font_helvB10_tf
+);
+
+    scrollManager.setArea(0, 128);
+
     scrollManager.setText("Teste");
 
     oled.clearBuffer();
