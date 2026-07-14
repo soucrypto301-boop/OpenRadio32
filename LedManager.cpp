@@ -136,3 +136,15 @@ for (int i = 0; i < strip.numPixels(); i++)
 
 strip.show();
 }
+
+void LedManager::setVU(uint8_t level)
+{
+    strip.setBrightness(level);
+
+    for (int i = 0; i < strip.numPixels(); i++)
+    {
+        strip.setPixelColor(i, strip.Color(currentR, currentG, currentB));
+    }
+
+    strip.show();
+}

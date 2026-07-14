@@ -12,6 +12,7 @@ enum LedState
     LED_CONNECTED,
     LED_TUNING,
     LED_PLAYING,
+    LED_VU,
     LED_ERROR
 };
 
@@ -25,6 +26,8 @@ public:
     void setState(LedState state);
 
     void update();
+
+    void setVU(uint8_t level); 
 
     void off();
     void red();

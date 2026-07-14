@@ -473,6 +473,8 @@ oled.sendBuffer();
     configTzTime(tzInfo, ntpServer);
 
     audio.setPinout(5,6,7);
+    
+    audio.forceMono(true);
 
     Audio::audio_info_callback = audioInfo;
 
@@ -509,11 +511,27 @@ ledManager.setState(LED_BOOT);
 }    
 void loop()
 {
-    ledManager.update();
+    //ledManager.update();
 
     audio.loop();
 
-    // Entrar no modo Volume
+    static unsigned long lastVU = 0;
+
+    if (millis() - lastVU > 250)
+    {
+        lastVU = millis();
+
+        uint16_t vu = audio.getVUlevel();
+
+        uint8_t left  = vu >> 8;
+        uint8_t right = vu & 0xFF;
+
+        uint8_t level = (left + right) / 2;
+
+        ledManager.setVU(level);
+    }
+    
+        // Entrar no modo Volume
 
 if (encoder.doublePressed())
 {
