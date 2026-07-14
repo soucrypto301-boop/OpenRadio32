@@ -73,7 +73,11 @@ void LedManager::setColor(uint8_t r, uint8_t g, uint8_t b)
 
     strip.clear();
     strip.setBrightness(brightness);
-    strip.setPixelColor(0, strip.Color(r, g, b));
+    
+    for (int i = 0; i < strip.numPixels(); i++)
+{
+    strip.setPixelColor(i, strip.Color(r, g, b));
+}
     strip.show();
 }
 
@@ -124,6 +128,11 @@ void LedManager::update()
                  wave * (maxBrightness - minBrightness);
 
     strip.setBrightness(brightness);
-    strip.setPixelColor(0, strip.Color(currentR, currentG, currentB));
-    strip.show();
+
+for (int i = 0; i < strip.numPixels(); i++)
+{
+    strip.setPixelColor(i, strip.Color(currentR, currentG, currentB));
+}
+
+strip.show();
 }

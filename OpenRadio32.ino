@@ -52,7 +52,7 @@ EncoderManager encoder;
 
 
 #define RGB_PIN   48
-#define RGB_LEDS  1
+#define RGB_LEDS  9
 
 Adafruit_NeoPixel rgb(RGB_LEDS, RGB_PIN, NEO_GRB + NEO_KHZ800);
 LedManager ledManager(RGB_PIN, RGB_LEDS);
@@ -216,11 +216,11 @@ void drawScreen()
 }
 
         oled.setFont(u8g2_font_logisoso18_tf);
-        drawCentered(24, hora);
+        drawCentered(32, hora);
     }
 
     scrollManager.setText(stations[selectedStation].name);
-    scrollManager.draw(44);
+    scrollManager.draw(52);
 
     if (stationPending)
     {
