@@ -11,6 +11,7 @@ LedManager::LedManager(uint8_t pin, uint16_t leds)
     increasing = false;
     lastBreathUpdate = 0;
     currentState = LED_OFF;
+    currentMode = MODE_BREATH;
 }
 }
 
@@ -147,4 +148,9 @@ void LedManager::setVU(uint8_t level)
     }
 
     strip.show();
+}
+
+void LedManager::setMode(LedMode mode)
+{
+    currentMode = mode;
 }

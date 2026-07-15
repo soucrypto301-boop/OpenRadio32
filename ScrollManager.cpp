@@ -1,14 +1,14 @@
 #include "ScrollManager.h"
 
+extern bool displayNeedsRefresh;
+
 ScrollManager::ScrollManager()
 {
-    textWidth = 0;
+}
 
-    x = 0;
-    width = 128;
-
-    primaryFont = nullptr;
-    secondaryFont = nullptr;
+void ScrollManager::begin(U8G2 *display)
+{
+    this->display = display;
 }
 
 void ScrollManager::setFonts(const uint8_t *primaryFont,
@@ -26,15 +26,23 @@ void ScrollManager::setArea(int x, int width)
 
 void ScrollManager::setText(const String &text)
 {
+    if (this->text == text)
+        return;
+
     this->text = text;
+
+    scrollOffset = 0;
+    lastScroll = millis();
+    pauseStart = millis();
+
+    scrollState = SCROLL_PAUSE_START;
+    scrolling = false;
 }
 
-void ScrollManager::begin(U8G2 *display)
+bool ScrollManager::isScrolling() const
 {
-    this->display = display;
+    return scrolling;
 }
-
-
 
 void ScrollManager::draw(int y)
 {
@@ -42,43 +50,83 @@ void ScrollManager::draw(int y)
         return;
 
     display->setFont(primaryFont);
-
     textWidth = display->getUTF8Width(text.c_str());
-    Serial.printf("Primary: '%s' = %d px (limit=%d)\n",
-              text.c_str(),
-              textWidth,
-              width);
 
     if (textWidth <= width)
     {
         int xpos = x + (width - textWidth) / 2;
         display->drawUTF8(xpos, y, text.c_str());
+        scrolling = false;
+        return;
     }
 
-    else
-{
     if (secondaryFont != nullptr)
     {
         display->setFont(secondaryFont);
 
         int smallWidth = display->getUTF8Width(text.c_str());
-        Serial.printf("Secondary: '%s' = %d px\n",
-              text.c_str(),
-              smallWidth);
 
         if (smallWidth <= width)
         {
             int xpos = x + (width - smallWidth) / 2;
             display->drawUTF8(xpos, y, text.c_str());
+            scrolling = false;
+            return;
         }
-        else
-        {
-            display->drawUTF8(x, y, text.c_str());
-        }
+
+        textWidth = smallWidth;
     }
-    else
+
+    scrolling = true;
+
+    switch (scrollState)
     {
+    case SCROLL_IDLE:
+        scrollState = SCROLL_PAUSE_START;
+        pauseStart = millis();
+        break;
+
+    case SCROLL_PAUSE_START:
         display->drawUTF8(x, y, text.c_str());
+
+        if (millis() - pauseStart >= SCROLL_PAUSE)
+        {
+            scrollState = SCROLL_MOVING;
+            lastScroll = millis();
+        }
+        break;
+
+    case SCROLL_MOVING:
+        display->drawUTF8(x - scrollOffset, y, text.c_str());
+
+        if (millis() - lastScroll >= SCROLL_SPEED)
+        {
+            lastScroll = millis();
+            scrollOffset++;
+
+            displayNeedsRefresh = true;
+
+            if (scrollOffset >= (textWidth + SCROLL_GAP))
+            {
+                scrollState = SCROLL_PAUSE_END;
+                pauseStart = millis();
+
+                displayNeedsRefresh = true;
+            }
+        }
+        break;
+
+    case SCROLL_PAUSE_END:
+        display->drawUTF8(x - (textWidth - width), y, text.c_str());
+
+        if (millis() - pauseStart >= SCROLL_PAUSE)
+        {
+            scrollOffset = 0;
+            scrollState = SCROLL_PAUSE_START;
+            pauseStart = millis();
+
+            displayNeedsRefresh = true;
+        }
+        break;
     }
-}
 }

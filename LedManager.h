@@ -16,6 +16,14 @@ enum LedState
     LED_ERROR
 };
 
+enum LedMode
+{
+    MODE_OFF,
+    MODE_FIXED,
+    MODE_BREATH,
+    MODE_VU
+};
+
 class LedManager
 {
 public:
@@ -37,6 +45,8 @@ public:
     void purple();
     void white();
 
+    void setMode(LedMode mode);
+
 private:
     uint8_t _pin;
     uint16_t _leds;
@@ -51,6 +61,7 @@ private:
     uint8_t currentG;
     uint8_t currentB;
 
+    LedMode currentMode;
     LedState currentState;
 
     void setColor(uint8_t r, uint8_t g, uint8_t b);    

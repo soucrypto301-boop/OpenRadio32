@@ -57,7 +57,9 @@ EncoderManager encoder;
 Adafruit_NeoPixel rgb(RGB_LEDS, RGB_PIN, NEO_GRB + NEO_KHZ800);
 LedManager ledManager(RGB_PIN, RGB_LEDS);
 
-ScrollManager scrollManager;
+ScrollManager stationScroll;
+ScrollManager artistScroll;
+ScrollManager songScroll;
 
 //--------------- Audio ----------------
 
@@ -85,11 +87,14 @@ int volume = 12;
 
 bool stationMode = false;
 bool volumePopup = false;
-
 bool showMetadata = false;
-unsigned long metadataTimer = 0;
+bool metadataScrolling = false;
+bool displayNeedsRefresh = false;
 
+unsigned long metadataTimer = 0;
 unsigned long volumeTimer = 0;
+unsigned long displayRefreshTimer = 0;
+
 
 //---------------- Scroll ----------------
 
@@ -105,16 +110,89 @@ void drawCentered(int y, const char *txt)
 
 void drawSmartText(int y, const char *txt)
 {
-    int w = oled.getUTF8Width(txt);
+    static String lastText = "";
 
-    if (w <= 128)
+    static int offset = 0;
+
+    enum ScrollState
+    {
+        PAUSE_START,
+        SCROLLING,
+        PAUSE_END
+    };
+
+    static ScrollState state = PAUSE_START;
+
+    static unsigned long timer = 0;
+
+    const int displayWidth = 128;
+    const int gap = 20;                  // espaço antes de reiniciar
+    const unsigned long pauseTime = 2000;
+    const unsigned long scrollSpeed = 18;
+
+    int textWidth = oled.getUTF8Width(txt);
+
+    // Se o texto mudou, reinicia o scroll
+    if (lastText != txt)
+    {
+        lastText = txt;
+        offset = 0;
+        state = PAUSE_START;
+        timer = millis();
+    }
+
+    // Cabe no OLED -> centra e termina
+    if (textWidth <= displayWidth)
     {
         drawCentered(y, txt);
         return;
     }
 
-    // Scroll (a implementar no próximo passo)
-    oled.drawUTF8(0, y, txt);
+    switch (state)
+    {
+        case PAUSE_START:
+
+            oled.drawUTF8(0, y, txt);
+
+            if (millis() - timer >= pauseTime)
+            {
+                state = SCROLLING;
+                timer = millis();
+            }
+
+            break;
+
+        case SCROLLING:
+
+            oled.drawUTF8(-offset, y, txt);
+
+            if (millis() - timer >= scrollSpeed)
+            {
+                timer = millis();
+                offset++;
+
+                if (offset >= (textWidth - displayWidth + gap))
+                {
+                    state = PAUSE_END;
+                    timer = millis();
+                }
+            }
+
+            break;
+
+        case PAUSE_END:
+
+            oled.drawUTF8(-(textWidth - displayWidth), y, txt);
+
+            if (millis() - timer >= pauseTime)
+            {
+                offset = 0;
+                state = PAUSE_START;
+                timer = millis();
+            }
+
+            break;
+    }
 }
 
 void drawNowPlaying()
@@ -126,11 +204,11 @@ void drawNowPlaying()
 
     if (!artist.isEmpty() || !song.isEmpty())
     {
-        oled.setFont(u8g2_font_helvB08_tf);
-        drawSmartText(34, artist.c_str());
+        artistScroll.setText(artist);
+        artistScroll.draw(34);
 
-        oled.setFont(u8g2_font_6x12_tf);
-        drawSmartText(56, song.c_str());
+        songScroll.setText(song);
+        songScroll.draw(56);
     }
     else
     {
@@ -219,8 +297,8 @@ void drawScreen()
         drawCentered(32, hora);
     }
 
-    scrollManager.setText(stations[selectedStation].name);
-    scrollManager.draw(52);
+    stationScroll.setText(stations[selectedStation].name);
+    stationScroll.draw(52);
 
     if (stationPending)
     {
@@ -248,6 +326,8 @@ void connectStation()
     Serial.println(stations[currentStation].name);
 
     audio.connecttohost(stations[currentStation].url);
+
+    ledManager.green();
 }
 
 //==================================================
@@ -423,7 +503,9 @@ void rgbWhite()
     rgb.show();
 }
 
-
+void handleStationMode();
+void handleVolumePopup();
+void handleMetadata();
 
 void setup()
 {
@@ -443,15 +525,30 @@ void setup()
     oled.begin();
     oled.enableUTF8Print();
 
-    scrollManager.begin(&oled);
-    scrollManager.setFonts(
+    // Nome da estação
+stationScroll.begin(&oled);
+stationScroll.setFonts(
     u8g2_font_helvB14_tf,
     u8g2_font_helvB10_tf
 );
+stationScroll.setArea(0, 128);
 
-    scrollManager.setArea(0, 128);
+// Artista
+artistScroll.begin(&oled);
+artistScroll.setFonts(
+    u8g2_font_helvB08_tf
+);
+artistScroll.setArea(0, 128);
 
-    scrollManager.setText("Teste");
+// Música
+songScroll.begin(&oled);
+songScroll.setFonts(
+    u8g2_font_6x12_tf
+);
+songScroll.setArea(0, 128);
+
+// Texto inicial
+stationScroll.setText("Teste");
 
     oled.clearBuffer();
 
@@ -515,9 +612,19 @@ void loop()
 
     audio.loop();
 
+    if (displayNeedsRefresh &&
+    millis() - displayRefreshTimer >= 33)
+{
+    displayRefreshTimer = millis();
+    displayNeedsRefresh = false;
+
+    drawScreen();
+}
+
+    /*
     static unsigned long lastVU = 0;
 
-    if (millis() - lastVU > 250)
+    if (millis() - lastVU > 20)
     {
         lastVU = millis();
 
@@ -530,7 +637,7 @@ void loop()
 
         ledManager.setVU(level);
     }
-    
+    */
         // Entrar no modo Volume
 
 if (encoder.doublePressed())
@@ -616,24 +723,32 @@ if(step != 0)
         t = millis();
         drawScreen();
     }
-    if (stationMode && (millis() - volumeTimer > 3000))
-{
-    stationMode = false;
+    
+    handleStationMode();
+    
+    handleVolumePopup();
+    
+    handleMetadata();
+    
+    
+
+/*
+if (showMetadata)
+   {
     drawScreen();
-}
-if (volumePopup && (millis() - volumeTimer > 3000))
-{
-    volumePopup = false;
-    drawScreen();
+   }
+*/
 }
 
-if (showMetadata && millis() - metadataTimer >= 5000)
+void handleMetadata()
 {
-    showMetadata = false;
-    drawScreen();
+    if (showMetadata && millis() - metadataTimer >= 5000)
+    {
+        showMetadata = false;
+        drawScreen();
+    }
 }
 
-}
 
 void audio_info(const char *info)
 {
@@ -649,6 +764,24 @@ void audio_info(const char *info)
 
         Serial.print("Genre: ");
         Serial.println(stationGenre);
+    }
+}
+
+void handleVolumePopup()
+{
+    if (volumePopup && (millis() - volumeTimer > 3000))
+    {
+        volumePopup = false;
+        drawScreen();
+    }
+}
+
+void handleStationMode()
+{
+    if (stationMode && (millis() - volumeTimer > 3000))
+    {
+        stationMode = false;
+        drawScreen();
     }
 }
 

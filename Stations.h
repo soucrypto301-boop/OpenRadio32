@@ -56,6 +56,22 @@ Station stations[] =
         "RDPi",
         "https://radiocast.rtp.pt/rdpint80a.mp3"
     },
+    {
+        "Smooth FM",
+        "https://stream-icy.bauermedia.pt/smooth.aac"
+    },
+    {
+        "RFM",
+        "https://20073.live.streamtheworld.com/RFM_SC"
+    },
+    {
+        "RFM Teste",
+        "https://23603.live.streamtheworld.com/RFMAAC.aac"
+    },
+    {
+        "Oxigénio",
+        "https://centova.radios.pt/proxy/500?mp=/stream"
+    },
 
     {
         "Radio Paradise",
