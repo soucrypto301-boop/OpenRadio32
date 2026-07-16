@@ -46,8 +46,8 @@ http.begin(url);
 
     int httpCode = http.GET();
     
-    Serial.print("HTTP Code = ");
-    Serial.println(httpCode);
+    /*Serial.print("HTTP Code = ");
+    Serial.println(httpCode);*/
 
     if (httpCode == HTTP_CODE_OK)
 {
@@ -59,23 +59,23 @@ http.begin(url);
 
     temperature = String(doc["current"]["temperature_2m"].as<float>(), 1);
 
-    Serial.print("Temperature: ");
-    Serial.println(temperature);
+    /*Serial.print("Temperature: ");
+    Serial.println(temperature);*/
 
     humidity = String(doc["current"]["relative_humidity_2m"].as<int>());
 
-    Serial.print("Humidity: ");
-    Serial.println(humidity);
+    /*Serial.print("Humidity: ");
+    Serial.println(humidity);*/
 
     wind = String(doc["current"]["wind_speed_10m"].as<float>(), 1);
 
-    Serial.print("Wind: ");
-    Serial.println(wind);
+    /*Serial.print("Wind: ");
+    Serial.println(wind);*/
 
     weatherCode = doc["current"]["weather_code"].as<int>();
 
-    Serial.print("Weather Code: ");
-    Serial.println(weatherCode);
+    /*Serial.print("Weather Code: ");
+    Serial.println(weatherCode);*/
 }
 
     http.end();

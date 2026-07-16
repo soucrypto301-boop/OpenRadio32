@@ -91,10 +91,13 @@ bool volumePopup = false;
 bool showMetadata = false;
 bool metadataScrolling = false;
 bool displayNeedsRefresh = false;
+bool showWeather = false;
 
+unsigned long weatherTimer = 0;
 unsigned long metadataTimer = 0;
 unsigned long volumeTimer = 0;
 unsigned long displayRefreshTimer = 0;
+unsigned long lastWeatherUpdate = 0;
 
 
 //---------------- Scroll ----------------
@@ -242,28 +245,31 @@ void drawWeatherCard()
 {
     oled.clearBuffer();
 
-    oled.setFont(u8g2_font_helvB10_tf);
-    drawCentered(14, "TEMPO");
+    // Ícone
+    oled.drawXBMP(20, 14, 8, 8, getWeatherIcon());
 
-    oled.drawXBMP(30, 22, 8, 8, getWeatherIcon());
-
+    // Cidade
     oled.setFont(u8g2_font_helvB14_tf);
-    oled.drawUTF8(42, 30, getCity().c_str());
+    oled.drawUTF8(34, 24, getCity().c_str());
 
-    oled.setFont(u8g2_font_helvB12_tf);
-    drawCentered(54, (getTemperature() + "°C").c_str());
+    // Temperatura
+    oled.setFont(u8g2_font_logisoso20_tf);
 
-    /*oled.setFont(u8g2_font_6x12_tf);
+    String temp = String((int)(getTemperature().toFloat() + 0.5)) + " °C";
 
-    String info = getHumidity() + "%    " + getWind() + " km/h";
+    drawCentered(54, temp.c_str());
 
-    drawCentered(62, info.c_str());
-    
-    oled.sendBuffer(); */
+    oled.sendBuffer();
 }
 
 void drawScreen()
 {
+    
+    if (showWeather)
+    {
+        drawWeatherCard();
+        return;
+    }
             
         if (showMetadata)
     {
@@ -608,6 +614,11 @@ Serial.println("WiFi OK");
 
 beginWeather();
 
+lastWeatherUpdate = millis();
+
+showWeather = true;
+weatherTimer = millis();
+
 bool ok = updateWeather();
 
 Serial.print("Weather: ");
@@ -771,6 +782,19 @@ if(step != 0)
     handleVolumePopup();
     
     handleMetadata();
+
+    handleWeather();
+    if (millis() - lastWeatherUpdate >= 15UL * 60UL * 1000UL)
+{
+    lastWeatherUpdate = millis();
+
+    if (updateWeather())
+    {
+        showWeather = true;
+        weatherTimer = millis();
+        drawScreen();
+    }
+}
     
     
 
@@ -784,12 +808,18 @@ if (showMetadata)
 
 void handleMetadata()
 {
-    
-
     if (showMetadata && millis() - metadataTimer >= CARD_TIMEOUT)
     {
-        
         showMetadata = false;
+        drawScreen();
+    }
+}
+
+void handleWeather()
+{
+    if (showWeather && millis() - weatherTimer >= 5000)
+    {
+        showWeather = false;
         drawScreen();
     }
 }
