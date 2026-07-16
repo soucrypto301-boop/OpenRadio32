@@ -5,6 +5,7 @@
 #include <U8g2lib.h>
 #include <time.h>
 #include <Preferences.h>
+#include "Weather.h"
 
 #include "Stations.h"
 #include "EncoderManager.h"
@@ -197,7 +198,7 @@ void drawSmartText(int y, const char *txt)
 
 void drawNowPlaying()
 {
-    Serial.println(">>> drawNowPlaying()");
+    
 
     oled.clearBuffer();
 
@@ -237,10 +238,33 @@ else
     oled.sendBuffer();
 }
 
+void drawWeatherCard()
+{
+    oled.clearBuffer();
+
+    oled.setFont(u8g2_font_helvB10_tf);
+    drawCentered(14, "TEMPO");
+
+    oled.drawXBMP(30, 22, 8, 8, getWeatherIcon());
+
+    oled.setFont(u8g2_font_helvB14_tf);
+    oled.drawUTF8(42, 30, getCity().c_str());
+
+    oled.setFont(u8g2_font_helvB12_tf);
+    drawCentered(54, (getTemperature() + "°C").c_str());
+
+    /*oled.setFont(u8g2_font_6x12_tf);
+
+    String info = getHumidity() + "%    " + getWind() + " km/h";
+
+    drawCentered(62, info.c_str());
+    
+    oled.sendBuffer(); */
+}
+
 void drawScreen()
 {
-        Serial.println(">>> drawScreen()");
-
+            
         if (showMetadata)
     {
         drawNowPlaying();
@@ -430,7 +454,7 @@ void audioInfo(Audio::msg_t m)
     }
     else if (strcmp(m.s, "streamtitle") == 0)
 {
-    Serial.println(">>> NOVO STREAMTITLE");
+    
 
     streamTitle = m.msg;
 
@@ -579,10 +603,17 @@ oled.sendBuffer();
 
     connectWiFi();
 
-    Serial.println();
-    Serial.println("WiFi OK");
+Serial.println();
+Serial.println("WiFi OK");
 
-    configTzTime(tzInfo, ntpServer);
+beginWeather();
+
+bool ok = updateWeather();
+
+Serial.print("Weather: ");
+Serial.println(ok ? "OK" : "FAIL");
+
+configTzTime(tzInfo, ntpServer);
 
     audio.setPinout(5,6,7);
     
@@ -757,7 +788,7 @@ void handleMetadata()
 
     if (showMetadata && millis() - metadataTimer >= CARD_TIMEOUT)
     {
-        Serial.println(">>> handleMetadata()");
+        
         showMetadata = false;
         drawScreen();
     }
