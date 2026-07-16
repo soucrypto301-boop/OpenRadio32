@@ -29,6 +29,9 @@ void ScrollManager::setText(const String &text)
     if (this->text == text)
         return;
 
+    Serial.print(">>> NOVO TEXTO: ");
+    Serial.println(text);
+
     this->text = text;
 
     scrollOffset = 0;
@@ -37,6 +40,7 @@ void ScrollManager::setText(const String &text)
 
     scrollState = SCROLL_PAUSE_START;
     scrolling = false;
+    cycleFinished = false;
 }
 
 bool ScrollManager::isScrolling() const
@@ -117,7 +121,7 @@ void ScrollManager::draw(int y)
         break;
 
     case SCROLL_PAUSE_END:
-        display->drawUTF8(x - (textWidth - width), y, text.c_str());
+        display->drawUTF8(x - scrollOffset, y, text.c_str());
 
         if (millis() - pauseStart >= SCROLL_PAUSE)
         {

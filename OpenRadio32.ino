@@ -197,6 +197,8 @@ void drawSmartText(int y, const char *txt)
 
 void drawNowPlaying()
 {
+    Serial.println(">>> drawNowPlaying()");
+
     oled.clearBuffer();
 
     oled.setFont(u8g2_font_helvB10_tf);
@@ -237,6 +239,8 @@ else
 
 void drawScreen()
 {
+        Serial.println(">>> drawScreen()");
+
         if (showMetadata)
     {
         drawNowPlaying();
@@ -425,27 +429,29 @@ void audioInfo(Audio::msg_t m)
         stationName = m.msg;
     }
     else if (strcmp(m.s, "streamtitle") == 0)
-    {
-        streamTitle = m.msg;
+{
+    Serial.println(">>> NOVO STREAMTITLE");
 
-        Serial.print("RAW: ");
-        Serial.println(streamTitle);
+    streamTitle = m.msg;
 
-        splitStreamTitle();
+    Serial.print("RAW: ");
+    Serial.println(streamTitle);
 
-        showMetadata = true;
-        metadataTimer = millis();
+    splitStreamTitle();
 
-        drawScreen();
+    showMetadata = true;
+    metadataTimer = millis();
 
-        Serial.println();
-        Serial.println("========== NOW PLAYING ==========");
-        Serial.print("Artist : ");
-        Serial.println(artist);
-        Serial.print("Song   : ");
-        Serial.println(song);
-        Serial.println("================================");
-    }
+    drawScreen();
+
+    Serial.println();
+    Serial.println("========== NOW PLAYING ==========");
+    Serial.print("Artist : ");
+    Serial.println(artist);
+    Serial.print("Song   : ");
+    Serial.println(song);
+    Serial.println("================================");
+}
     else if (strcmp(m.s, "icy_description") == 0)
     {
         streamDescription = m.msg;
@@ -506,6 +512,15 @@ void rgbWhite()
 void handleStationMode();
 void handleVolumePopup();
 void handleMetadata();
+
+// ---------- Double Click ----------
+unsigned long lastClickTime = 0;
+bool waitingSecondClick = false;
+
+const unsigned long DOUBLE_CLICK_TIME = 300;
+
+// ---------- Card Timeout ----------
+const unsigned long CARD_TIMEOUT = 10000;
 
 void setup()
 {
@@ -597,11 +612,7 @@ connectStation();
 // Atualiza o OLED
 drawScreen();
 
-// ---------- Double Click ----------
-unsigned long lastClickTime = 0;
-bool waitingSecondClick = false;
 
-const unsigned long DOUBLE_CLICK_TIME = 300;
 
 ledManager.setState(LED_BOOT);
 
@@ -742,8 +753,11 @@ if (showMetadata)
 
 void handleMetadata()
 {
-    if (showMetadata && millis() - metadataTimer >= 5000)
+    
+
+    if (showMetadata && millis() - metadataTimer >= CARD_TIMEOUT)
     {
+        Serial.println(">>> handleMetadata()");
         showMetadata = false;
         drawScreen();
     }

@@ -24,6 +24,7 @@ public:
                   const uint8_t *secondaryFont = nullptr);
 
     bool isScrolling() const;
+    bool cycleCompleted();
 
 private:
     String text;
@@ -41,6 +42,7 @@ private:
     unsigned long pauseStart = 0;
     ScrollState scrollState = SCROLL_IDLE;
     bool scrolling = false;
+    bool cycleFinished = false;
 
     static constexpr int SCROLL_GAP = 20;
     static constexpr unsigned long SCROLL_SPEED = 18;
