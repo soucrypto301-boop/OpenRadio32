@@ -6,6 +6,7 @@
 #include <time.h>
 #include <Preferences.h>
 #include "Weather.h"
+#include "Markets.h"
 
 #include "Stations.h"
 #include "EncoderManager.h"
@@ -262,16 +263,70 @@ void drawWeatherCard()
     oled.sendBuffer();
 }
 
+void drawArrowUp(int x, int y)
+{
+    oled.drawTriangle(x, y + 6,
+                      x + 3, y,
+                      x + 6, y + 6);
+}
+
+void drawArrowDown(int x, int y)
+{
+    oled.drawTriangle(x, y,
+                      x + 3, y + 6,
+                      x + 6, y);
+}
+
+void drawMarketsCard()
+{
+    oled.clearBuffer();
+
+    oled.setFont(u8g2_font_helvB10_tf);
+    const char* marketTitle = "₿ BTC";
+    drawCentered(12, marketTitle);;
+
+    oled.setFont(u8g2_font_helvB14_tf);
+
+    char priceText[20];
+    snprintf(priceText, sizeof(priceText), "%.0f USD", getMarketPrice());
+    drawCentered(36, priceText);
+
+    oled.setFont(u8g2_font_helvB10_tf);
+
+    char changeText[20];
+
+
+if (getMarketChangePercent() >= 0)
+{
+    drawArrowUp(28, 50);
+    snprintf(changeText, sizeof(changeText),
+             "+%.2f%%",
+             getMarketChangePercent());
+}
+else
+{
+    drawArrowDown(28, 50);
+    snprintf(changeText, sizeof(changeText),
+             "%.2f%%",
+             getMarketChangePercent());
+}
+
+oled.setFont(u8g2_font_helvB10_tf);
+oled.drawStr(38, 58, changeText);
+
+    oled.sendBuffer();
+}
+
 void drawScreen()
 {
-    
-    if (showWeather)
-    {
-        drawWeatherCard();
-        return;
-    }
-            
-        if (showMetadata)
+        if (showWeather)
+{
+        
+    drawMarketsCard();      // Apenas para teste
+    return;
+}
+
+    if (showMetadata)
     {
         drawNowPlaying();
         return;
@@ -607,11 +662,17 @@ oled.sendBuffer();
 
     encoder.begin(ENC_A, ENC_B, ENC_SW);
 
-    connectWiFi();
+    // =========================================================
+// Wi-Fi
+// =========================================================
+connectWiFi();
 
 Serial.println();
 Serial.println("WiFi OK");
 
+// =========================================================
+// Serviços Internet
+// =========================================================
 beginWeather();
 
 lastWeatherUpdate = millis();
@@ -619,10 +680,12 @@ lastWeatherUpdate = millis();
 showWeather = true;
 weatherTimer = millis();
 
-bool ok = updateWeather();
+bool weatherOK = updateWeather();
 
 Serial.print("Weather: ");
-Serial.println(ok ? "OK" : "FAIL");
+Serial.println(weatherOK ? "OK" : "FAIL");
+
+updateMarkets();
 
 configTzTime(tzInfo, ntpServer);
 
@@ -784,15 +847,13 @@ if(step != 0)
     handleMetadata();
 
     handleWeather();
-    if (millis() - lastWeatherUpdate >= 15UL * 60UL * 1000UL)
+    if (millis() - lastWeatherUpdate >= 4UL * 60UL * 60UL * 1000UL)
 {
     lastWeatherUpdate = millis();
 
     if (updateWeather())
     {
-        showWeather = true;
-        weatherTimer = millis();
-        drawScreen();
+        Serial.println("Weather updated");
     }
 }
     

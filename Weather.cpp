@@ -7,9 +7,9 @@
 
 #include "WeatherIcons.h"
 
-constexpr float WEATHER_LAT = 41.1579;
-constexpr float WEATHER_LON = -8.6291;
-constexpr char WEATHER_CITY[] = "Porto";
+constexpr float WEATHER_LAT = 38.7223;
+constexpr float WEATHER_LON = -9.1393;
+constexpr char WEATHER_CITY[] = "Lisboa";
 
 // -----------------------------------------------------------------
 // Dados da meteorologia
