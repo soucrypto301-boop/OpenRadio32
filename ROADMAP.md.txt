@@ -1,45 +1,98 @@
 # 📻 OpenRadio32
 
-## ✅ Version 0.3 Core Radio
+## ✅ Version 0.3 Core
 
+- [x] ESP32-S3
 - [x] Internet Radio
-- [x] OLED
+- [x] HTTPS Streaming
+- [x] MP3 Decoder
+- [x] TFT Display
 - [x] WiFi
 - [x] NTP
+- [x] Preferences
+- [x] PSRAM
+- [x] LittleFS
+- [x] Web Server
+
+---
+
+## ✅ Version 0.4 Metadata
+
+- [x] Station Metadata Parser
 - [x] Now Playing
-- [x] Encoder Double Click
+- [x] Smart Scroll
+- [x] Clear Metadata
 
 ---
 
-## 🚧 Version 0.4 Metadata
+## ✅ Version 0.5 Information
 
-- [ ] Smart Scroll
-- [ ] Clear Metadata
-- [ ] Station Metadata Parser
-- [ ] Station Fallback
-
----
-
-## 🔜 Version 0.5 InfoCards
-
-- [ ] Weather
-- [ ] Station Genre
+- [x] Weather
+- [x] Bitcoin (CoinGecko)
 - [ ] RSSI
 - [ ] Clock
 
 ---
 
-## 🌐 Version 0.6 Web Application
+## 🚧 Version 0.6 Web Dashboard
 
-- [ ] Configuration
+### Dashboard
+
+- [ ] Mobile First UI
+- [ ] Responsive Layout
+
+### Radio
+
+- [ ] Station List
+- [ ] Change Station
+- [ ] Previous / Next Station
+
+### Volume
+
+- [ ] Slider
+- [ ] + / - Buttons
+
+### API
+
+- [ ] GET /status
+- [ ] GET /stations
+- [ ] POST /volume
+- [ ] POST /station
+
+---
+
+## 🔜 Version 0.7 Real Time
+
+- [ ] WebSockets
+- [ ] Live Song Update
+- [ ] Live Volume
+- [ ] Live Station
+
+---
+
+## 🔜 Version 0.8 Configuration
+
+- [ ] WiFi Configuration
 - [ ] OTA Update
-- [ ] Alarm
 - [ ] Sleep Timer
+- [ ] Alarm
+- [ ] Settings
+
+---
+
+## 🔜 Version 0.9 Extras
+
+- [ ] Album Art
+- [ ] Favourites
+- [ ] Station Logos
+- [ ] mDNS
+- [ ] PWA
 
 ---
 
 ## 🚀 Version 1.0
 
+- [ ] Android App (Flutter)
 - [ ] Documentation
 - [ ] Enclosure
 - [ ] User Manual
