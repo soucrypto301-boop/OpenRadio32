@@ -10,6 +10,9 @@ public:
 
 private:
     AsyncWebServer server{80};
+
+    void setupPages();
+    void setupApi();
 };
 
 extern WebManager webManager;

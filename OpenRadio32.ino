@@ -413,11 +413,14 @@ void connectStation()
     showMetadata = false;
 
     Serial.print("Ligar: ");
-    Serial.println(stations[currentStation].name);
+Serial.println(stations[currentStation].name);
 
-    audio.connecttohost(stations[currentStation].url);
+audio.stopSong();
+delay(100);
 
-    ledManager.green();
+audio.connecttohost(stations[currentStation].url);
+
+ledManager.green();
 }
 
 //==================================================

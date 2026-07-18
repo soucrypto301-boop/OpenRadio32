@@ -1,14 +1,114 @@
 <!DOCTYPE html>
 <html lang="pt">
+
 <head>
-    <meta charset="UTF-8">
-    <title>OpenRadio32</title>
+
+<meta charset="UTF-8">
+<title>OpenRadio32-Versão 2</title>
+
+<style>
+
+body{
+    background:#202124;
+    color:white;
+    font-family:Arial;
+    margin:40px;
+}
+
+.card{
+    background:#303134;
+    border-radius:10px;
+    padding:20px;
+    width:450px;
+}
+
+.value{
+    color:#00d084;
+    font-weight:bold;
+}
+
+</style>
+
 </head>
+
 <body>
 
-<h1>OpenRadio32</h1>
+<div class="card">
 
-<p>Dashboard em construção...</p>
+<h2>📻 OpenRadio32</h2>
+
+<p>
+WiFi:
+<span id="wifi" class="value">...</span>
+</p>
+
+<p>
+IP:
+<span id="ip" class="value">...</span>
+</p>
+
+<p>
+Estação:
+<span id="station" class="value">...</span>
+</p>
+
+<p>
+Selecionar estação:
+<select id="stationSelect">
+    <option value="TSF">TSF</option>
+    <option value="RFM">RFM</option>
+    <option value="Comercial">Rádio Comercial</option>
+    <option value="M80">M80</option>
+    <option value="Antena1">Antena 1</option>
+</select>
+</p>
+
+<p>
+Artista:
+<span id="artist" class="value">...</span>
+</p>
+
+<p>
+Música:
+<span id="song" class="value">...</span>
+</p>
+
+</div>
+
+<script>
+
+async function atualizar(){
+
+    const resposta = await fetch("/status");
+    const dados = await resposta.json();
+
+    document.getElementById("wifi").textContent =
+        dados.wifi ? "Ligado" : "Desligado";
+
+    document.getElementById("ip").textContent =
+        dados.ip;
+
+    document.getElementById("station").textContent =
+        dados.station;
+
+    document.getElementById("artist").textContent =
+        dados.artist;
+
+    document.getElementById("song").textContent =
+        dados.song;
+}
+
+document.getElementById("stationSelect").addEventListener("change", async function () {
+
+    await fetch("/station?name=" + encodeURIComponent(this.value));
+
+});
+
+atualizar();
+
+setInterval(atualizar,2000);
+
+</script>
 
 </body>
 </html>
