@@ -7,6 +7,7 @@
 #include <Preferences.h>
 #include "Weather.h"
 #include "Markets.h"
+#include "WebManager.h"
 
 #include "Stations.h"
 #include "EncoderManager.h"
@@ -443,6 +444,8 @@ bool connectWiFi()
 
         Serial.println("[WiFi] Connecting...");
 
+        
+    
         WiFi.disconnect(true);
         delay(500);
 
@@ -457,6 +460,11 @@ bool connectWiFi()
                 ledManager.setState(LED_CONNECTED);
 
                 Serial.println("[WiFi] Connected");
+
+                Serial.println("WiFi OK");
+                Serial.print("IP: ");
+                Serial.println(WiFi.localIP());
+                
                 return true;
             }
 
@@ -610,6 +618,14 @@ const unsigned long CARD_TIMEOUT = 10000;
 void setup()
 {
     Serial.begin(115200);
+    delay(1000); 
+    
+    Serial.printf("PSRAM found: %s\n", psramFound() ? "YES" : "NO");
+    Serial.printf("PSRAM size : %u\n", ESP.getPsramSize());
+    Serial.printf("Free PSRAM : %u\n", ESP.getFreePsram());
+    Serial.printf("Free Heap  : %u\n", ESP.getFreeHeap());
+    
+    Serial.begin(115200);
     delay(500);
     Serial.println("===== OpenRadio32 =====");
 
@@ -717,13 +733,19 @@ connectStation();
 // Atualiza o OLED
 drawScreen();
 
-
-
 ledManager.setState(LED_BOOT);
+
+Serial.println("ANTES do WebManager");
+
+webManager.begin();
+
+Serial.println("DEPOIS do WebManager");
 
 }    
 void loop()
 {
+    webManager.loop();
+    
     //ledManager.update();
 
     audio.loop();
