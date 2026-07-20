@@ -247,19 +247,22 @@ void drawWeatherCard()
 {
     oled.clearBuffer();
 
-    // Ícone
-    oled.drawXBMP(20, 14, 8, 8, getWeatherIcon());
+    // Ícone (24x24)
+    oled.drawXBMP(0, 15, 24, 24, getWeatherIcon());
 
     // Cidade
     oled.setFont(u8g2_font_helvB14_tf);
-    oled.drawUTF8(34, 24, getCity().c_str());
+    oled.drawUTF8(42, 19, getCity().c_str());
+
+    // Linha horizontal
+    oled.drawHLine(42, 28, 68);
 
     // Temperatura
-    oled.setFont(u8g2_font_logisoso20_tf);
+    oled.setFont(u8g2_font_logisoso16_tf);
 
-    String temp = String((int)(getTemperature().toFloat() + 0.5)) + " °C";
+    String temp = String((int)(getTemperature().toFloat() + 0.5)) + "°C";
 
-    drawCentered(54, temp.c_str());
+    oled.drawUTF8(42, 54, temp.c_str());
 
     oled.sendBuffer();
 }
@@ -322,8 +325,7 @@ void drawScreen()
 {
         if (showWeather)
 {
-        
-    drawMarketsCard();      // Apenas para teste
+    drawWeatherCard();
     return;
 }
 
