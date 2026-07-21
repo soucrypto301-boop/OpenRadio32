@@ -4,8 +4,6 @@
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 
-// Dados do ativo
-static String symbol = "BTC";
 
 // Último preço
 static float price = 0.0f;
@@ -13,19 +11,24 @@ static float price = 0.0f;
 // Variação nas últimas 24 horas
 static float changePercent = 0.0f;
 
-bool updateMarkets()
+// Símbolo apresentado no ecrã (BTC, ETH, SOL...)
+static String symbol = "";
+
+bool updateMarkets(const String& coinId, const String& coinSymbol)
 {
+    symbol = coinSymbol;
+
     HTTPClient http;
 
-    const char* url =
-        "https://api.coingecko.com/api/v3/simple/price"
-        "?ids=bitcoin"
+    String url =
+        "https://api.coingecko.com/api/v3/simple/price?ids=" +
+        coinId +
         "&vs_currencies=usd"
         "&include_24hr_change=true";
 
     Serial.println("Connecting to CoinGecko...");
 
-    http.begin(url);
+    http.begin(url.c_str());
 
     int httpCode = http.GET();
 
@@ -50,8 +53,8 @@ if (error)
     return false;
 }
 
-price = doc["bitcoin"]["usd"];
-changePercent = doc["bitcoin"]["usd_24h_change"];
+price = doc[coinId]["usd"];
+changePercent = doc[coinId]["usd_24h_change"];
         
         Serial.print("BTC: ");
         Serial.println(price, 2);

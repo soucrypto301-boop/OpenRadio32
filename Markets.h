@@ -2,14 +2,9 @@
 
 #include <Arduino.h>
 
-bool initMarkets();
-bool updateMarkets();
-bool isPositive();
+bool updateMarkets(const String& coinId, const String& coinSymbol);
 
-String getSymbol();
 String getMarketSymbol();
 
-float getPrice();
-float getChangePercent();
 float getMarketPrice();
 float getMarketChangePercent();

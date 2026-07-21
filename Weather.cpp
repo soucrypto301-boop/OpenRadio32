@@ -121,7 +121,7 @@ const uint8_t* getWeatherIcon()
         case 0:
             return icon_sunny_24x24;
 
-        // Parcialmente nublado / nublado
+        // Parcialmente nublado
         case 1:
         case 2:
         case 3:
@@ -132,29 +132,35 @@ const uint8_t* getWeatherIcon()
         case 48:
             return icon_fog_24x24;
 
+        // Chuva
+        case 51:
+        case 53:
+        case 55:
+        case 61:
+        case 63:
+        case 65:
+        case 80:
+        case 81:
+        case 82:
+            return icon_rain_24x24;
+
+        // Neve
+        case 71:
+        case 73:
+        case 75:
+        case 77:
+        case 85:
+        case 86:
+            return icon_snow_24x24;
+
         // Trovoada
         case 95:
         case 96:
         case 99:
             return icon_thunder_24x24;
 
+        // Restantes códigos
         default:
-
-            // Chuva
-            if ((weatherCode >= 51 && weatherCode <= 67) ||
-                (weatherCode >= 80 && weatherCode <= 82))
-            {
-                return icon_rain_24x24;
-            }
-
-            // Neve
-            if ((weatherCode >= 71 && weatherCode <= 77) ||
-                (weatherCode >= 85 && weatherCode <= 86))
-            {
-                return icon_snow_24x24;
-            }
-
-            // Fallback
             return icon_partly_cloudy_24x24;
     }
 }

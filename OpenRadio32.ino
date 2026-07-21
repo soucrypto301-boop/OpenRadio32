@@ -18,6 +18,9 @@
 
 #include "ScrollManager.h"
 
+#include "Defaults.h"
+#include "PreferenceKeys.h"
+
 //==================================================
 // OpenRadio32 v0.2
 //==================================================
@@ -94,12 +97,19 @@ bool showMetadata = false;
 bool metadataScrolling = false;
 bool displayNeedsRefresh = false;
 bool showWeather = false;
+bool showMarkets = false;
 
 unsigned long weatherTimer = 0;
 unsigned long metadataTimer = 0;
 unsigned long volumeTimer = 0;
 unsigned long displayRefreshTimer = 0;
 unsigned long lastWeatherUpdate = 0;
+unsigned long marketTimer = 0;
+unsigned long lastMarketUpdate = 0;
+unsigned long radioTimer = 0;
+
+uint8_t currentMarket = 0;
+
 
 
 //---------------- Scroll ----------------
@@ -248,7 +258,7 @@ void drawWeatherCard()
     oled.clearBuffer();
 
     // Ícone (24x24)
-    oled.drawXBMP(0, 15, 24, 24, getWeatherIcon());
+    oled.drawXBMP(2, 16, 24, 24, getWeatherIcon());
 
     // Cidade
     oled.setFont(u8g2_font_helvB14_tf);
@@ -286,8 +296,9 @@ void drawMarketsCard()
     oled.clearBuffer();
 
     oled.setFont(u8g2_font_helvB10_tf);
-    const char* marketTitle = "₿ BTC";
-    drawCentered(12, marketTitle);;
+    char marketTitle[16];
+    snprintf(marketTitle, sizeof(marketTitle), "%s", getMarketSymbol());
+    drawCentered(12, marketTitle);
 
     oled.setFont(u8g2_font_helvB14_tf);
 
@@ -326,6 +337,12 @@ void drawScreen()
         if (showWeather)
 {
     drawWeatherCard();
+    return;
+}
+
+        if (showMarkets)
+{
+    drawMarketsCard();
     return;
 }
 
@@ -620,6 +637,10 @@ const unsigned long DOUBLE_CLICK_TIME = 300;
 // ---------- Card Timeout ----------
 const unsigned long CARD_TIMEOUT = 10000;
 
+void handleMetadata();
+void handleWeather();
+void handleMarkets();
+
 void setup()
 {
     Serial.begin(115200);
@@ -696,17 +717,13 @@ Serial.println("WiFi OK");
 // =========================================================
 beginWeather();
 
+// Atualiza os dados em segundo plano
 lastWeatherUpdate = millis();
-
-showWeather = true;
-weatherTimer = millis();
 
 bool weatherOK = updateWeather();
 
 Serial.print("Weather: ");
 Serial.println(weatherOK ? "OK" : "FAIL");
-
-updateMarkets();
 
 configTzTime(tzInfo, ntpServer);
 
@@ -874,6 +891,9 @@ if(step != 0)
     handleMetadata();
 
     handleWeather();
+
+    handleMarkets();
+
     if (millis() - lastWeatherUpdate >= 4UL * 60UL * 60UL * 1000UL)
 {
     lastWeatherUpdate = millis();
@@ -881,6 +901,48 @@ if(step != 0)
     if (updateWeather())
     {
         Serial.println("Weather updated");
+    }
+}
+}
+
+void handleMarkets()
+{
+    if (!showMarkets)
+        return;
+
+    if (millis() - marketTimer >= 3000)
+    {
+        marketTimer = millis();
+
+        currentMarket++;
+
+        if (currentMarket >= 3)
+        {
+            currentMarket = 0;
+            showMarkets = false;
+
+            radioTimer = millis();
+
+            drawScreen();
+            return;
+        }
+
+        switch (currentMarket)
+        {
+            case 0:
+                updateMarkets("bitcoin", "BTC");
+                break;
+
+            case 1:
+                updateMarkets("ethereum", "ETH");
+                break;
+
+            case 2:
+                updateMarkets("solana", "SOL");
+                break;
+        }
+
+        drawScreen();
     }
 }
     
@@ -892,7 +954,7 @@ if (showMetadata)
     drawScreen();
    }
 */
-}
+
 
 void handleMetadata()
 {
@@ -905,13 +967,38 @@ void handleMetadata()
 
 void handleWeather()
 {
-    if (showWeather && millis() - weatherTimer >= 5000)
+    // Rádio -> Meteorologia
+    if (!showWeather &&
+        !showMarkets &&
+        millis() - radioTimer >= DEFAULT_RADIO_TIME)
     {
-        showWeather = false;
-        drawScreen();
-    }
-}
+        Serial.println("Radio -> Weather");
 
+        showWeather = true;
+        weatherTimer = millis();
+
+        drawScreen();
+        return;
+    }
+
+    // Meteorologia -> Markets
+if (showWeather &&
+    millis() - weatherTimer >= DEFAULT_WEATHER_TIME)
+{
+    Serial.println("Weather -> Markets");
+    
+    showWeather = false;
+
+    currentMarket = 0;
+    marketTimer = millis();
+
+    updateMarkets("bitcoin", "BTC");
+
+    showMarkets = true;
+
+    drawScreen();
+}
+}
 
 void audio_info(const char *info)
 {
