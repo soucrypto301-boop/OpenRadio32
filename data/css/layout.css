@@ -1,0 +1,82 @@
+/* ==========================================================
+   OpenRadio32 Control Center
+   Build 0.3 - Stable Base
+   layout.css
+   ========================================================== */
+
+/* ---------- APP ---------- */
+
+#app{
+    display:grid;
+
+    grid-template-columns:220px 1fr;
+    grid-template-rows:70px 1fr 34px;
+
+    grid-template-areas:
+        "header header"
+        "sidebar content"
+        "footer footer";
+
+    width:100vw;
+    height:100vh;
+
+    overflow:hidden;
+}
+
+/* ---------- HEADER ---------- */
+
+.header{
+    grid-area:header;
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+/* ---------- SIDEBAR ---------- */
+
+.side{
+    grid-area:sidebar;
+
+    display:flex;
+    flex-direction:column;
+
+    overflow-y:auto;
+    overflow-x:hidden;
+}
+
+/* ---------- CONTENT ---------- */
+
+#content{
+    grid-area:content;
+
+    overflow-y:auto;
+    overflow-x:hidden;
+
+    padding:24px;
+}
+
+/* ---------- FOOTER ---------- */
+
+.footer{
+    grid-area:footer;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+/* ---------- SCROLLBAR ---------- */
+
+#content::-webkit-scrollbar{
+    width:8px;
+}
+
+.side::-webkit-scrollbar{
+    width:8px;
+}
+
+#content::-webkit-scrollbar-thumb,
+.side::-webkit-scrollbar-thumb{
+    border-radius:8px;
+}

@@ -1,0 +1,427 @@
+<div class="radio-page">
+
+    <!-- Header -->
+    <div class="radio-header">
+        <h2>📻 Radio</h2>
+        <span id="radioStatus" class="radio-status playing">PLAYING</span>
+    </div>
+
+    <!-- Station -->
+    <section class="radio-section">
+        <h3>Station</h3>
+        <div id="stationName" class="radio-station-name">TSF</div>
+    </section>
+
+    <!-- Now Playing -->
+    <section class="radio-section">
+        <h3>Now Playing</h3>
+        <div id="artistName" class="radio-artist">Dire Straits</div>
+        <div id="titleName" class="radio-title">Sultans of Swing</div>
+    </section>
+
+    <!-- Stream Information -->
+    <section class="radio-section">
+        <h3>Stream Information</h3>
+
+        <div class="radio-info">
+            <div class="info-row">
+                <span class="label">Codec</span>
+                <span id="codec" class="value">MP3</span>
+            </div>
+
+            <div class="info-row">
+                <span class="label">Bitrate</span>
+                <span id="bitrate" class="value">128 kbps</span>
+            </div>
+
+            <div class="info-row">
+                <span class="label">Sample Rate</span>
+                <span id="sampleRate" class="value">44.1 kHz</span>
+            </div>
+
+            <div class="info-row">
+                <span class="label">Status</span>
+                <span id="streamStatus" class="value">🟢 Playing</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- OLED Display -->
+<section class="radio-section">
+
+    <h3>OLED Display</h3>
+
+    <div class="oled-settings">
+
+    <div class="oled-row">
+
+        <span class="oled-label">
+            Rotation
+        </span>
+
+        <div class="oled-switch-placeholder">
+
+            <input
+                type="checkbox"
+                id="oledRotation"
+                checked>
+
+            <span>Enabled</span>
+
+        </div>
+
+    </div>
+
+    <div class="oled-row">
+
+        <span class="oled-label">
+            Radio Display Time
+        </span>
+
+        <div class="oled-input">
+
+            <input
+                type="number"
+                id="radioDisplayTime"
+                value="15"
+                min="5"
+                max="60">
+
+            
+
+        </div>
+
+    </div>
+
+    <div class="oled-row">
+
+        <span class="oled-label">
+            Information Display Time
+        </span>
+
+        <div class="oled-input">
+
+            <input
+                type="number"
+                id="infoDisplayTime"
+                value="8"
+                min="3"
+                max="30">
+
+            
+
+        </div>
+
+    </div>
+
+    <hr>
+
+    <div class="oled-cards">
+
+        <strong>Displayed Cards</strong>
+
+        <label>
+
+            <input
+                type="checkbox"
+                id="showWeather"
+                checked>
+
+            Weather
+
+        </label>
+
+        <label>
+
+            <input
+                type="checkbox"
+                id="showMarkets"
+                checked>
+
+            Markets
+
+        </label>
+
+    </div>
+
+</div>
+
+    </div>
+
+</section>
+
+    <!-- Playback Controls -->
+
+    <section class="radio-controls">
+
+    <button
+        id="previousStation"
+        class="radio-button previous">
+        ⏮ Previous
+    </button>
+
+    <button
+        id="volumeButton"
+        class="radio-button volume">
+        🔊 Volume
+    </button>
+
+    <button
+        id="nextStation"
+        class="radio-button next">
+        Next ⏭
+    </button>
+
+</section>
+
+<div class="stations-button-container">
+
+    <button
+        id="openStationManager"
+        class="radio-button">
+        📻 Stations
+    </button>
+
+</div>
+
+    <!-- ===================================================== -->
+<!-- Station Manager Modal                                 -->
+<!-- ===================================================== -->
+
+<div id="stationManagerModal" class="station-modal hidden">
+
+    <div id="stationManagerOverlay" class="station-modal-overlay"></div>
+
+    <div class="station-modal-window">
+
+        <div class="station-modal-header">
+
+            <h2>📻 Station Manager</h2>
+
+            <button id="closeStationManager"
+                    class="station-modal-close"
+                    title="Close">
+                ✕
+            </button>
+
+        </div>
+
+        <div class="station-modal-footer">
+
+            <button id="exportStationsButton"
+            class="radio-button secondary">
+             📤        Export
+             </button>
+
+             <button id="importStationsButton"
+            class="radio-button secondary">
+              📥 Import
+           </button>
+
+            <button id="addStationButton"
+                    class="radio-button add-station">
+                ➕ Add
+            </button>
+
+            <button id="editStationButton"
+                    class="radio-button"
+                    disabled>
+                ✏️ Edit
+            </button>
+
+            <button id="moveStationUpButton"
+                    class="radio-button secondary"
+                    disabled>
+                ▲ Up
+            </button>
+
+            <button id="moveStationDownButton"
+                    class="radio-button secondary"
+                    disabled>
+                ▼ Down
+            </button>
+
+            <button id="deleteStationButton"
+                    class="radio-button stop"
+                    disabled>
+                🗑 Delete
+            </button>
+
+        </div>
+
+        <div id="stationList" class="station-list">
+        </div>
+
+    </div>
+
+</div>
+<!-- ===================================================== -->
+<!-- Add Station Modal                                     -->
+<!-- ===================================================== -->
+
+<div id="addStationModal" class="station-modal hidden">
+
+    <div id="addStationOverlay" class="station-modal-overlay"></div>
+
+    <div class="station-modal-window">
+
+        <div class="station-modal-header">
+
+            <h2>➕ Add Station</h2>
+
+            <button id="closeAddStation"
+                    class="station-modal-close"
+                    title="Close">
+                ✕
+            </button>
+
+        </div>
+
+        <div class="station-modal-body">
+
+            <label for="newStationName">Station Name</label>
+
+            <input
+                id="newStationName"
+                type="text"
+                placeholder="Station name">
+
+            <label for="newStationUrl">Stream URL</label>
+
+            <input
+                id="newStationUrl"
+                type="text"
+                placeholder="https://...">
+
+        </div>
+
+       
+        <div class="station-modal-footer">
+
+            <button id="cancelAddStation" class="radio-button stop">Cancel</button>
+            <button id="saveAddStation" class="radio-button add-station">Save</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ===================================================== -->
+<!-- Edit Station Modal                                    -->
+<!-- ===================================================== -->
+
+<div id="editStationModal" class="station-modal hidden">
+
+    <div id="editStationOverlay" class="station-modal-overlay"></div>
+
+    <div class="station-modal-window">
+
+        <div class="station-modal-header">
+
+            <h2>✏️ Edit Station</h2>
+
+            <button id="closeEditStation"
+                    class="station-modal-close"
+                    title="Close">
+                ✕
+            </button>
+
+        </div>
+
+        <div class="station-modal-body">
+
+            <label for="editStationName">Station Name</label>
+
+            <input
+                id="editStationName"
+                type="text">
+
+            <label for="editStationUrl">Stream URL</label>
+
+            <input
+                id="editStationUrl"
+                type="text">
+
+        </div>
+
+        <div class="station-modal-footer">
+
+            <button id="cancelEditStation"
+                    class="radio-button stop">
+                Cancel
+            </button>
+
+            <button id="saveEditStation"
+                    class="radio-button add-station">
+                Save
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+<!-- ===================================================== -->
+<!-- Volume Overlay                                        -->
+<!-- ===================================================== -->
+
+<div id="volumeOverlay" class="volume-overlay hidden">
+
+    <div class="volume-dialog">
+
+        <button
+            id="closeVolume"
+            class="volume-close"
+            title="Close">
+            ✕
+        </button>
+
+        <div class="volume-title">
+            🔊 Volume
+        </div>
+
+        <input
+            id="volumeSlider"
+            class="volume-slider"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            orient="vertical">
+
+        <div id="volumeValue" class="volume-value">
+            50%
+        </div>
+
+    </div>
+    </div>
+
+ <!-- ===================================================== -->
+<!-- Station Selector Overlay                              -->
+<!-- ===================================================== -->
+
+<div id="stationSelectorOverlay" class="volume-overlay hidden">
+
+    <div class="volume-dialog">
+
+        <button
+            id="closeStationSelector"
+            class="volume-close"
+            title="Close">
+            ✕
+        </button>
+
+        <div class="volume-title">
+            📻 Select Station
+        </div>
+
+        <!-- A lista passa a ser criada dinamicamente -->
+        <div id="stationSelectorList" class="station-selector-list"></div>
+
+    </div>
+
+</div>

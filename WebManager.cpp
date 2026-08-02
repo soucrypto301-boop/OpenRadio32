@@ -2,12 +2,23 @@
 #include <LittleFS.h>
 #include <WiFi.h>
 #include "Stations.h"
+#include <Audio.h>
+#include <Preferences.h>
+#include "Weather.h"
+
 
 extern String stationName;
 extern String artist;
 extern String song;
+extern int volume;
 
 extern int selectedStation;
+extern int currentStation;
+extern volatile bool stationChangeRequested;
+
+extern Audio audio;
+extern Preferences prefs;
+
 void connectStation();
 
 WebManager webManager;
@@ -37,10 +48,9 @@ void WebManager::begin()
 
 void WebManager::setupPages()
 {
-    server.on("/", HTTP_GET, [](AsyncWebServerRequest *request)
-    {
-        request->send(LittleFS, "/index.html", "text/html");
-    });
+    // Servir todos os ficheiros da pasta data/
+    server.serveStatic("/", LittleFS, "/")
+          .setDefaultFile("index.html");
 }
 
 void WebManager::setupApi()
@@ -62,7 +72,214 @@ void WebManager::setupApi()
         request->send(200, "application/json", json);
     });
 
-        server.on("/station", HTTP_GET, [](AsyncWebServerRequest *request)
+        // ==========================================================
+    // Radio Status API
+    // ==========================================================
+
+    server.on("/api/radio", HTTP_GET, [](AsyncWebServerRequest *request)
+    {
+        String json = "{";
+
+        json += "\"status\":\"PLAYING\",";
+
+        json += "\"station\":\"" + String(stations[currentStation].name) + "\",";
+        json += "\"stationId\":" + String(currentStation) + ",";
+
+        json += "\"artist\":\"" + artist + "\",";
+        json += "\"title\":\"" + song + "\",";
+        json += "\"codec\":\"MP3\",";
+        json += "\"bitrate\":\"128 kbps\",";
+        json += "\"sampleRate\":\"44.1 kHz\",";
+        json += "\"volume\":" + String(volume);
+
+        json += "}";
+
+          
+        
+                request->send(200, "application/json", json);
+    });
+
+// ==========================================================
+// Weather API
+// ==========================================================
+
+server.on("/api/weather", HTTP_GET, [](AsyncWebServerRequest *request)
+{
+    String json = "{";
+
+    json += "\"city\":\"" + getCity() + "\",";
+    json += "\"temperature\":\"" + getTemperature() + "\",";
+    json += "\"feelsLike\":\"" + getFeelsLike() + "\",";
+    json += "\"humidity\":\"" + getHumidity() + "\",";
+    json += "\"wind\":\"" + getWind() + "\",";
+    json += "\"weatherCode\":" + String(getWeatherCode()) + ",";
+    json += "\"updateInterval\":" + String(getWeatherUpdateIntervalMinutes()) + ",";
+    json += "\"forecast\":[";
+
+    for (int i = 0; i < 3; i++)
+{
+    if (i > 0)
+        json += ",";
+
+    json += "{";
+
+    json += "\"day\":\"" + getForecastDay(i) + "\",";
+
+    json += "\"code\":" + String(getForecastCode(i)) + ",";
+
+    json += "\"min\":" + String(getForecastMin(i), 1) + ",";
+
+    json += "\"max\":" + String(getForecastMax(i), 1);
+
+    json += "}";
+}
+
+json += "]";
+
+    json += "}";
+
+    request->send(200, "application/json", json);
+});
+
+// ==========================================================
+// Weather Settings API
+// ==========================================================
+
+server.on("/api/weather/settings", HTTP_POST, [](AsyncWebServerRequest *request)
+{
+    if (!request->hasParam("city", true))
+    {
+        request->send(400, "text/plain", "Missing city");
+        return;
+    }
+
+    String city = request->getParam("city", true)->value();
+
+    Serial.print("[WEB] Cidade recebida = ");
+    Serial.println(city);
+    
+
+if (request->hasParam("interval", true))
+{
+    uint32_t interval =
+        request->getParam("interval", true)->value().toInt();
+
+    Serial.print("[WEB] Intervalo = ");
+    Serial.println(interval);
+
+    setWeatherUpdateInterval(interval);
+}
+
+Serial.print("[WEB] Cidade = ");
+Serial.println(city);
+
+bool ok = setCity(city);
+
+Serial.print("[WEB] setCity = ");
+Serial.println(ok);
+
+if (ok)
+{
+    request->send(200, "text/plain", "OK");
+}
+else
+{
+    request->send(500, "text/plain", "Unable to update city");
+}
+});
+
+// ==========================================================
+// Weather Update API
+// ==========================================================
+
+server.on("/api/weather/update", HTTP_POST,
+[](AsyncWebServerRequest *request)
+{
+    bool ok = updateWeather();
+
+    if (ok)
+        request->send(200, "text/plain", "OK");
+    else
+        request->send(500, "text/plain", "ERROR");
+});
+
+// ==========================================================
+// Weather Settings API
+// ==========================================================
+
+server.on("/api/weather/settings", HTTP_GET,
+[](AsyncWebServerRequest *request)
+{
+    String json = "{";
+
+    json += "\"city\":\"" + getCity() + "\",";
+    json += "\"updateInterval\":" +
+            String(getWeatherUpdateIntervalMinutes());
+
+    json += "}";
+
+    request->send(200, "application/json", json);
+});
+
+// ==========================================================
+// Weather Update
+// ==========================================================
+
+server.on("/api/weather/update", HTTP_POST,
+[](AsyncWebServerRequest *request)
+{
+    updateWeather();
+
+    request->send(200, "text/plain", "OK");
+});
+
+
+     // ==========================================================
+    // Stations API
+    // ==========================================================
+
+    server.on("/api/stations", HTTP_GET, [](AsyncWebServerRequest *request)
+    {
+        String json = "[";
+
+        for (int i = 0; i < stationCount; i++)
+        {
+            if (i > 0)
+                json += ",";
+
+            json += "{";
+            json += "\"id\":" + String(i) + ",";
+            json += "\"name\":\"" + String(stations[i].name) + "\"";
+            json += "}";
+        }
+
+        json += "]";
+
+        request->send(200, "application/json", json);
+    });
+
+     server.on("/api/volume", HTTP_GET, [](AsyncWebServerRequest *request)
+{
+    if (request->hasParam("value"))
+    {
+        int vol = request->getParam("value")->value().toInt();
+
+        if (vol < 0) vol = 0;
+        if (vol > 21) vol = 21;
+
+        audio.setVolume(vol);
+
+        volume = vol;
+
+        prefs.putInt("volume", vol);
+
+        Serial.printf("[WEB] Volume = %d\n", vol);
+    }
+
+    request->send(200, "text/plain", "OK");
+}); 
+    
+    server.on("/station", HTTP_GET, [](AsyncWebServerRequest *request)
     {
         if (request->hasParam("name"))
 {
@@ -76,7 +293,7 @@ void WebManager::setupApi()
         if (station == stations[i].name)
         {
             selectedStation = i;
-            connectStation();
+            stationChangeRequested = true;
             break;
         }
     }

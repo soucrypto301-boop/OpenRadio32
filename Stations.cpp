@@ -74,7 +74,7 @@ Station stations[] =
 
     {
         "Oxigénio",
-        "https://centova.radios.pt/proxy/500?mp=/stream"
+        "http://cast.oxigenio.fm:8000/oxigenio"
     },
 
     {

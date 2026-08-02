@@ -1,0 +1,255 @@
+<div class="markets-page">
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <div class="markets-header">
+
+        <h2>📈 Markets</h2>
+
+        <span id="marketsStatus" class="markets-status online">
+            ONLINE
+        </span>
+
+    </div>
+
+    <!-- =====================================================
+         MARKET CARDS
+    ====================================================== -->
+
+    <div class="markets-grid">
+
+        <!-- =================================================
+             CARD 1
+        ================================================== -->
+
+        <div class="market-card" id="marketCard1">
+
+            <div class="market-icon" id="market1Icon">
+                ₿
+            </div>
+
+            <div class="market-name" id="market1Name">
+                Bitcoin
+            </div>
+
+            <div class="market-symbol" id="market1Symbol">
+                BTC
+            </div>
+
+            <div class="market-price" id="market1Price">
+                --
+            </div>
+
+            <div class="market-change positive" id="market1Change">
+                ▲ --
+            </div>
+
+        </div>
+
+        <!-- =================================================
+             CARD 2
+        ================================================== -->
+
+        <div class="market-card" id="marketCard2">
+
+            <div class="market-icon" id="market2Icon">
+                Ξ
+            </div>
+
+            <div class="market-name" id="market2Name">
+                Ethereum
+            </div>
+
+            <div class="market-symbol" id="market2Symbol">
+                ETH
+            </div>
+
+            <div class="market-price" id="market2Price">
+                --
+            </div>
+
+            <div class="market-change negative" id="market2Change">
+                ▼ --
+            </div>
+
+        </div>
+
+        <!-- =================================================
+             CARD 3
+        ================================================== -->
+
+        <div class="market-card" id="marketCard3">
+
+            <div class="market-icon" id="market3Icon">
+                ◎
+            </div>
+
+            <div class="market-name" id="market3Name">
+                Solana
+            </div>
+
+            <div class="market-symbol" id="market3Symbol">
+                SOL
+            </div>
+
+            <div class="market-price" id="market3Price">
+                --
+            </div>
+
+            <div class="market-change positive" id="market3Change">
+                ▲ --
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         SETTINGS
+    ====================================================== -->
+
+    <div class="markets-settings">
+
+        <h3>Markets Settings</h3>
+
+
+        <!-- =================================================
+          ASSET 1
+         ================================================== -->
+
+        <div class="markets-setting">
+
+            <label for="marketSearch1">
+                Asset 1
+            </label>
+
+            <div class="markets-input-group">
+
+        <input
+            type="text"
+            id="marketSearch1"
+            class="market-search"
+            placeholder="🔍 Search by name or symbol..."
+            autocomplete="off">
+
+        <div
+            id="marketResults1"
+            class="market-results">
+        </div>
+
+    </div>
+
+</div>
+
+        <!-- =================================================
+             ASSET 2
+        ================================================== -->
+
+        <div class="markets-setting">
+
+            <label for="marketAsset2">
+                Asset 2
+            </label>
+
+            <div class="markets-input-group">
+
+                <input
+                    type="text"
+                    id="marketSearch2"
+                    class="market-search"
+                    placeholder="Search by name or symbol..."
+                    autocomplete="off">
+
+                <div
+                    id="marketResults2"
+                    class="market-results">
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- =================================================
+             ASSET 3
+        ================================================== -->
+
+        <div class="markets-setting">
+
+            <label for="marketAsset3">
+                Asset 3
+            </label>
+
+            <div class="markets-input-group">
+
+                <input
+                     type="text"
+                     id="marketSearch3"
+                     class="market-search"
+                     placeholder="Search by name or symbol..."
+                     autocomplete="off">
+
+                 <div
+                     id="marketResults3"
+                     class="market-results">
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- =================================================
+             REFRESH INTERVAL
+        ================================================== -->
+
+        <div class="markets-setting">
+
+            <label for="marketRefreshInterval">
+                Refresh Interval
+            </label>
+
+            <div class="markets-input-group">
+
+                <select id="marketRefreshInterval">
+                    <option value="30">30 Seconds</option>
+                    <option value="60" selected>60 Seconds</option>
+                    <option value="300">5 Minutes</option>
+                    <option value="600">10 Minutes</option>
+                </select>
+
+            </div>
+
+        </div>
+
+        <!-- =================================================
+             ACTIONS
+        ================================================== -->
+
+        <!--
+        <div class="markets-actions">
+
+            <button id="saveMarketsBtn" class="btn-primary">
+                💾 Save
+            </button>
+
+            <button id="refreshMarketsBtn" class="btn-secondary">
+                🔄 Refresh
+            </button>
+
+        </div>
+
+        <!-- =================================================
+             LAST UPDATE
+        ================================================== -->
+
+        <div class="markets-last-update">
+
+            <strong>Last Update:</strong>
+            <span id="marketsLastUpdate">--:--</span>
+
+        </div>
+
+    </div>
+
+</div>

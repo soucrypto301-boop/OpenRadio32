@@ -1,114 +1,68 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta charset="UTF-8">
-<title>OpenRadio32-Versão 2</title>
+    <title>OpenRadio32 Control Center</title>
 
-<style>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/typography.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/footer.css">
 
-body{
-    background:#202124;
-    color:white;
-    font-family:Arial;
-    margin:40px;
-}
+    
+    <link rel="stylesheet" href="css/radio.css">
+    <link rel="stylesheet" href="css/weather.css">
+    <link rel="stylesheet" href="css/markets.css">    
 
-.card{
-    background:#303134;
-    border-radius:10px;
-    padding:20px;
-    width:450px;
-}
-
-.value{
-    color:#00d084;
-    font-weight:bold;
-}
-
-</style>
-
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/main.css">
 </head>
+
+
 
 <body>
 
-<div class="card">
+    <div id="app">
 
-<h2>📻 OpenRadio32</h2>
+        <header class="header">
 
-<p>
-WiFi:
-<span id="wifi" class="value">...</span>
-</p>
+            <div class="logo">
+                OpenRadio32
+            </div>
 
-<p>
-IP:
-<span id="ip" class="value">...</span>
-</p>
+            <div id="clock">--:--</div>
 
-<p>
-Estação:
-<span id="station" class="value">...</span>
-</p>
+        </header>
 
-<p>
-Selecionar estação:
-<select id="stationSelect">
-    <option value="TSF">TSF</option>
-    <option value="RFM">RFM</option>
-    <option value="Comercial">Rádio Comercial</option>
-    <option value="M80">M80</option>
-    <option value="Antena1">Antena 1</option>
-</select>
-</p>
+        <aside class="side">
 
-<p>
-Artista:
-<span id="artist" class="value">...</span>
-</p>
+            <a href="#" data-view="dashboard" class="active">Dashboard</a>
+            <a href="#" data-view="radio">Radio</a>
+            <a href="#" data-view="weather">Weather</a>
+            <a href="#" data-view="markets">Markets</a>
+            <a href="#" data-view="lighting">Lighting</a>
+            <a href="#" data-view="system">System</a>
 
-<p>
-Música:
-<span id="song" class="value">...</span>
-</p>
+        </aside>
 
-</div>
+        <main id="content">
+            <!-- As páginas são carregadas aqui pelo router -->
+        </main>
 
-<script>
+        <footer class="footer">
+            OpenRadio32 Control Center
+        </footer>
 
-async function atualizar(){
+    </div>
 
-    const resposta = await fetch("/status");
-    const dados = await resposta.json();
-
-    document.getElementById("wifi").textContent =
-        dados.wifi ? "Ligado" : "Desligado";
-
-    document.getElementById("ip").textContent =
-        dados.ip;
-
-    document.getElementById("station").textContent =
-        dados.station;
-
-    document.getElementById("artist").textContent =
-        dados.artist;
-
-    document.getElementById("song").textContent =
-        dados.song;
-}
-
-document.getElementById("stationSelect").addEventListener("change", async function () {
-
-    await fetch("/station?name=" + encodeURIComponent(this.value));
-
-});
-
-atualizar();
-
-setInterval(atualizar,2000);
-
-</script>
+    <script type="module" src="js/app.js"></script>
 
 </body>
+
 </html>

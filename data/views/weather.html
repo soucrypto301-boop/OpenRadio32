@@ -1,0 +1,167 @@
+<div class="page">
+
+    <div class="page-header">
+
+        <h2>☁️ Weather</h2>
+
+        <span class="badge live">LIVE</span>
+
+    </div>
+
+    <div class="weather-panel">
+
+        <!-- Estado Atual -->
+
+        <div class="weather-current">
+
+            <div id="weatherIcon" class="weather-icon">
+                ☀️
+            </div>
+
+            <div id="weatherTemp" class="weather-temperature">
+                23°C
+            </div>
+
+            <div id="weatherCondition" class="weather-condition">
+                Sunny
+            </div>
+
+            <div id="weatherCity" class="weather-city">
+                Lisboa, Portugal
+            </div>
+
+        </div>
+
+        <!-- Informação -->
+
+        <div class="weather-details">
+
+            <div class="weather-row">
+
+                <span>🌡 Sensação térmica</span>
+
+                <span id="weatherFeelsLike">24°C</span>
+
+            </div>
+
+            <div class="weather-row">
+
+                <span>💧 Humidade</span>
+
+                <span id="weatherHumidity">58%</span>
+
+            </div>
+
+            <div class="weather-row">
+
+                <span>🌬 vento</span>
+
+                <span id="weatherWind">12 km/h</span>
+
+            </div>
+
+            <div class="weather-row">
+
+                <span>🕒 Updated</span>
+
+                <span id="weatherUpdated">18:42</span>
+
+            </div>
+
+        </div>
+
+        <!-- Forecast -->
+
+        <div class="weather-forecast">
+
+            <h3>Forecast</h3>
+
+            <div class="forecast-row">
+
+                <span id="forecastDay1">MON</span>
+                <span id="forecastIcon1">☀️</span>
+                <span id="forecastTemp1">26° / 18°</span>
+
+            </div>
+
+            <div class="forecast-row">
+
+                <span id="forecastDay2">TUE</span>
+                <span id="forecastIcon2">🌤️</span>
+                <span id="forecastTemp2">25° / 17°</span>
+
+            </div>
+
+            <div class="forecast-row">
+
+                <span id="forecastDay3">WED</span>
+                <span id="forecastIcon3">🌧️</span>
+                <span id="forecastTemp3">22° / 16°</span>
+
+            </div>
+
+        </div>
+
+        <!-- Weather Settings -->
+
+        <section class="weather-settings">
+
+            <h3>Weather Settings</h3>
+
+            <div class="weather-setting">
+
+                <label for="weatherCityInput">City</label>
+
+                <div class="weather-input-group">
+
+                    <input
+                        type="text"
+                        id="weatherCityInput"
+                        placeholder="Lisbon">
+
+                    <button
+                        id="weatherSearchBtn"
+                        class="weather-btn-icon"
+                        title="Search city">
+                        🔍
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="weather-setting">
+
+                <label for="weatherInterval">
+                    Update Interval
+                </label>
+
+                <select id="weatherInterval">
+
+                    <option value="900">15 minutes</option>
+                    <option value="1800" selected>30 minutes</option>
+                    <option value="3600">1 hour</option>
+                    <option value="7200">2 hours</option>
+                    <option value="14400">4 hours</option>
+
+                </select>
+
+            </div>
+
+            <div class="weather-actions">
+
+                <button id="weatherSaveBtn">
+                    Save
+                </button>
+
+                <button id="weatherRefreshBtn">
+                    Update Now
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>

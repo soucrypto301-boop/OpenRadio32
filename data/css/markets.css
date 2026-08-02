@@ -1,0 +1,355 @@
+/* ==========================================================
+   OpenRadio32 Control Center
+   Markets
+   ========================================================== */
+
+/* ==========================================================
+   PAGE
+   ========================================================== */
+
+.markets-page{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:24px;
+
+}
+
+/* ==========================================================
+   HEADER
+   ========================================================== */
+
+.markets-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+}
+
+.markets-header h2{
+
+    margin:0;
+
+}
+
+.markets-status{
+
+    padding:6px 14px;
+
+    border-radius:20px;
+
+    font-size:.80rem;
+
+    font-weight:600;
+
+    text-transform:uppercase;
+
+}
+
+.markets-status.online{
+
+    background:rgba(0,180,120,.15);
+
+    color:#00d084;
+
+}
+
+.markets-status.offline{
+
+    background:rgba(255,80,80,.15);
+
+    color:#ff5252;
+
+}
+
+/* ==========================================================
+   GRID
+   ========================================================== */
+
+.markets-grid{
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(auto-fit,minmax(240px,1fr));
+
+    gap:20px;
+
+}
+
+/* ==========================================================
+   CARDS
+   ========================================================== */
+
+.market-card{
+
+    background:var(--panel);
+
+    border:1px solid var(--line);
+
+    border-radius:14px;
+
+    padding:24px;
+
+    text-align:center;
+
+    transition:
+        transform .20s,
+        border-color .20s;
+
+}
+
+.market-card:hover{
+
+    transform:translateY(-2px);
+
+    border-color:var(--accent);
+
+}
+
+.market-icon{
+
+    font-size:42px;
+
+    margin-bottom:12px;
+
+}
+
+.market-name{
+
+    font-size:20px;
+
+    font-weight:600;
+
+}
+
+.market-symbol{
+
+    margin-top:4px;
+
+    color:var(--muted);
+
+    font-size:14px;
+
+    letter-spacing:1px;
+
+}
+
+.market-price{
+
+    margin-top:18px;
+
+    font-size:30px;
+
+    font-weight:700;
+
+    color:var(--text);
+
+}
+
+.market-change{
+
+    margin-top:10px;
+
+    font-weight:600;
+
+}
+
+.market-change.positive{
+
+    color:#00d084;
+
+}
+
+.market-change.negative{
+
+    color:#ff5252;
+
+}/* ==========================================================
+   SETTINGS
+   ========================================================== */
+
+.markets-settings{
+
+    background:var(--panel);
+
+    border:1px solid var(--line);
+
+    border-radius:14px;
+
+    padding:24px;
+
+}
+
+.markets-settings h3{
+
+    margin-bottom:20px;
+
+}
+
+/* ==========================================================
+   SETTINGS ITEMS
+   ========================================================== */
+
+.markets-setting{
+
+    display:flex;
+
+    flex-direction:column;
+
+    margin-bottom:18px;
+
+}
+
+.markets-setting label{
+
+    margin-bottom:8px;
+
+    color:var(--text);
+
+    font-weight:600;
+
+}
+
+.markets-input-group{
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+/* ==========================================================
+   SELECTS
+   ========================================================== */
+
+.markets-input-group select{
+
+    width:100%;
+
+    padding:10px 12px;
+
+    background:var(--bg);
+
+    color:var(--text);
+
+    border:1px solid var(--line);
+
+    border-radius:8px;
+
+    font-size:15px;
+
+    outline:none;
+
+    transition:border-color .20s;
+
+}
+
+.markets-input-group select:focus{
+
+    border-color:var(--accent);
+
+}
+
+/* ==========================================================
+   ACTIONS
+   ========================================================== */
+
+.markets-actions{
+
+    display:flex;
+
+    gap:12px;
+
+    margin-top:24px;
+
+}
+
+.markets-actions button{
+
+    flex:1;
+
+}
+
+/* ==========================================================
+   LAST UPDATE
+   ========================================================== */
+
+.markets-last-update{
+
+    margin-top:18px;
+
+    text-align:right;
+
+    color:var(--muted);
+
+    font-size:14px;
+
+}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+@media(max-width:900px){
+
+    .markets-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .markets-actions{
+
+        flex-direction:column;
+
+    }
+
+}
+
+/* ==========================================================
+   Search Input
+========================================================== */
+
+.market-search {
+
+    width: 100%;
+    
+    height: 44px;
+    line-height: 44px;
+    box-sizing: border-box;
+
+    padding: 0 14px;
+
+    border: 1px solid #444;
+    border-radius: 6px;
+
+    background: #1b1b1b;
+    color: #ffffff;
+
+    font-size: 14px;
+
+    outline: none;
+
+    transition: .2s;
+
+}
+
+.market-search:focus {
+
+    border-color: #ffb000;
+
+    box-shadow: 0 0 8px rgba(255,176,0,.25);
+
+}
+
+.market-search::placeholder {
+
+    color: #888;
+
+}

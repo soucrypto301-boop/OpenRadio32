@@ -1,0 +1,270 @@
+/* ==========================================================
+   OpenRadio32 Control Center
+   lighting.css
+   Build 0.3
+========================================================== */
+
+/* ---------- PAGE ---------- */
+
+.lighting-page{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:24px;
+}
+
+/* ---------- HEADER ---------- */
+
+.lighting-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+}
+
+/* ---------- GRID ---------- */
+
+.lighting-grid{
+
+    display:grid;
+
+    gap:24px;
+
+    grid-template-columns:
+        repeat(auto-fit,minmax(320px,1fr));
+}
+
+/* ---------- CARD ---------- */
+
+.lighting-card{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:18px;
+}
+
+/* ---------- LABEL ---------- */
+
+.lighting-card label{
+
+    color:var(--muted);
+
+    font-size:14px;
+
+    font-weight:500;
+}
+
+/* ---------- SELECT ---------- */
+
+.lighting-card select{
+
+    width:100%;
+
+    padding:12px 14px;
+
+    background:var(--panel);
+
+    border:1px solid var(--line);
+
+    border-radius:10px;
+
+    color:var(--text);
+
+    font-size:15px;
+
+    outline:none;
+
+    transition:border-color .20s;
+}
+
+.lighting-card select:focus{
+
+    border-color:var(--accent);
+}
+
+/* ---------- RANGE ---------- */
+
+.lighting-card input[type="range"]{
+
+    width:100%;
+
+    cursor:pointer;
+}
+
+/* ---------- SLIDER LABELS ---------- */
+
+.slider-labels{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-top:10px;
+
+    font-size:13px;
+
+    color:var(--muted);
+}
+
+.slider-labels strong{
+
+    color:var(--text);
+
+    font-size:14px;
+}
+
+/* ---------- BUTTONS ---------- */
+
+.lighting-buttons{
+
+    display:flex;
+
+    gap:12px;
+
+    flex-wrap:wrap;
+}
+
+.lighting-buttons .button{
+
+    min-width:120px;
+}
+
+/* ---------- LAST UPDATE ---------- */
+
+.lighting-last-update{
+
+    display:flex;
+
+    justify-content:flex-end;
+
+    align-items:center;
+
+    gap:8px;
+
+    color:var(--muted);
+
+    font-size:13px;
+
+    border-top:1px solid var(--line);
+
+    padding-top:12px;
+}
+
+.lighting-last-update strong{
+
+    color:var(--text);
+}
+
+/* ---------- RESPONSIVE ---------- */
+
+@media(max-width:900px){
+
+    .lighting-grid{
+
+        grid-template-columns:1fr;
+    }
+
+    .lighting-header{
+
+        flex-direction:column;
+
+        align-items:flex-start;
+
+        gap:12px;
+    }
+
+    .lighting-buttons{
+
+        width:100%;
+    }
+
+    .lighting-buttons .button{
+
+        flex:1;
+    }
+
+}
+/* ==========================================================
+   PREMIUM SLIDERS
+========================================================== */
+
+.lighting-card input[type="range"]{
+
+    -webkit-appearance:none;
+    appearance:none;
+
+    width:100%;
+    height:6px;
+
+    border-radius:999px;
+
+    background:#3A3D42;
+
+    outline:none;
+
+    transition:.25s;
+}
+
+/* Track */
+
+.lighting-card input[type="range"]::-webkit-slider-runnable-track{
+
+    height:6px;
+
+    background:#3A3D42;
+
+    border-radius:999px;
+}
+
+/* Thumb */
+
+.lighting-card input[type="range"]::-webkit-slider-thumb{
+
+    -webkit-appearance:none;
+
+    appearance:none;
+
+    width:18px;
+    height:18px;
+
+    margin-top:-6px;
+
+    border-radius:50%;
+
+    background:var(--accent);
+
+    border:2px solid #FFFFFF;
+
+    cursor:pointer;
+
+    transition:.20s;
+
+    box-shadow:
+        0 0 0 3px rgba(255,179,0,.18);
+}
+
+.lighting-card input[type="range"]::-webkit-slider-thumb:hover{
+
+    transform:scale(1.10);
+
+    box-shadow:
+        0 0 0 6px rgba(255,179,0,.18);
+}
+
+/* ----------------------------------------------------------
+   Lighting Controls
+---------------------------------------------------------- */
+
+#lightingControls{
+
+    display: contents;
+
+}

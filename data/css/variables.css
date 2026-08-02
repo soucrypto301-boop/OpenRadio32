@@ -1,0 +1,29 @@
+:root{
+
+    --background:#1B1B1D;
+
+    --panel:#25272B;
+
+    --border:#34363A;
+
+    --accent:#FFB300;
+
+    --success:#35C759;
+
+    --warning:#FF9500;
+
+    --error:#FF453A;
+
+    --text:#F5F5F7;
+
+    --secondary:#B6BAC3;
+
+    --radius:12px;
+
+    --header-height:64px;
+
+    --footer-height:36px;
+
+    --sidebar-width:240px;
+
+}

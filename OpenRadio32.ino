@@ -74,6 +74,7 @@ Preferences prefs;
 
 int currentStation = 0;
 int selectedStation = 0;
+volatile bool stationChangeRequested = false;
 
 //---------------- Metadata ----------------
 
@@ -104,6 +105,8 @@ unsigned long metadataTimer = 0;
 unsigned long volumeTimer = 0;
 unsigned long displayRefreshTimer = 0;
 unsigned long lastWeatherUpdate = 0;
+unsigned long weatherUpdateInterval =
+    30UL * 60UL * 1000UL;
 unsigned long marketTimer = 0;
 unsigned long lastMarketUpdate = 0;
 unsigned long radioTimer = 0;
@@ -420,7 +423,14 @@ void drawScreen()
 
 void connectStation()
 {
-    currentStation = selectedStation;
+    if (selectedStation < 0 || selectedStation >= stationCount)
+{
+    Serial.printf("[ERROR] Invalid station index: %d\n", selectedStation);
+    return;
+}
+
+    currentStation = selectedStation; 
+
     ledManager.setState(LED_TUNING);
 
     // Limpar toda a informação da estação anterior
@@ -434,10 +444,24 @@ void connectStation()
     Serial.print("Ligar: ");
 Serial.println(stations[currentStation].name);
 
+Serial.println("ANTES stopSong");
+
 audio.stopSong();
-delay(100);
+
+Serial.println("DEPOIS stopSong");
+
+// Dá oportunidade à biblioteca para terminar o stream antigo
+for (int i = 0; i < 5; i++)
+{
+    audio.loop();
+    delay(20);
+}
+
+Serial.println("ANTES connecttohost");
 
 audio.connecttohost(stations[currentStation].url);
+
+Serial.println("DEPOIS connecttohost");
 
 ledManager.green();
 }
@@ -863,17 +887,22 @@ if(step != 0)
     }
 }
 
-    if(stationPending && (millis() - stationChangeTime >= 2000))
+    if (stationPending && (millis() - stationChangeTime >= 2000))
 {
     stationPending = false;
+    stationChangeRequested = true;
+}
 
-    // A estação escolhida passa a ser a atual
+if (stationChangeRequested)
+{
+    stationChangeRequested = false;
+
     currentStation = selectedStation;
 
-    // Guarda na memória
     prefs.putInt("station", currentStation);
 
     connectStation();
+
     drawScreen();
 }
 
@@ -894,7 +923,7 @@ if(step != 0)
 
     handleMarkets();
 
-    if (millis() - lastWeatherUpdate >= 4UL * 60UL * 60UL * 1000UL)
+   if (millis() - lastWeatherUpdate >= getWeatherUpdateInterval())
 {
     lastWeatherUpdate = millis();
 

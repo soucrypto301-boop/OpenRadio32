@@ -1,0 +1,101 @@
+/* ==========================================================
+   OpenRadio32 Control Center
+   Build 0.3 - Stable Base
+   sidebar.css
+   ========================================================== */
+
+.side{
+
+    background:#25272B;
+
+    border-right:1px solid #34363A;
+
+    display:flex;
+    flex-direction:column;
+
+    padding:20px 0;
+
+    box-sizing:border-box;
+}
+
+/* ---------- MENU ---------- */
+
+.side a{
+
+    display:flex;
+    align-items:center;
+
+    height:48px;
+
+    padding:0 24px;
+
+    text-decoration:none;
+
+    color:#B6BAC3;
+
+    font-size:15px;
+    font-weight:500;
+
+    transition:
+        background .20s,
+        color .20s,
+        border-left .20s;
+
+    border-left:4px solid transparent;
+
+    box-sizing:border-box;
+
+    user-select:none;
+}
+
+/* ---------- HOVER ---------- */
+
+.side a:hover{
+
+    background:#2E3136;
+
+    color:#F5F5F7;
+
+    border-left-color:#FFB300;
+}
+
+/* ---------- ACTIVE ---------- */
+
+.side a.active{
+
+    background:#2E3136;
+
+    color:#FFB300;
+
+    border-left-color:#FFB300;
+
+    font-weight:600;
+}
+
+/* ---------- FOCUS ---------- */
+
+.side a:focus{
+
+    outline:none;
+}
+
+/* ---------- RESPONSIVE ---------- */
+
+@media (max-width:900px){
+
+    .side{
+
+        padding:12px 0;
+
+    }
+
+    .side a{
+
+        height:44px;
+
+        padding:0 18px;
+
+        font-size:14px;
+    }
+
+}

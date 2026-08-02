@@ -1,0 +1,778 @@
+/* =====================================================
+   RADIO MODULE
+   ===================================================== */
+
+.radio-page{
+    max-width:900px;
+    margin:0 auto;
+    padding:24px;
+}
+
+.radio-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    margin-bottom:22px;
+}
+
+.radio-header h2{
+    margin:0;
+    color:#F5F5F7;
+    font-size:30px;
+    font-weight:600;
+}
+
+.radio-status{
+    padding:8px 18px;
+    border-radius:30px;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:1px;
+}
+
+.radio-status.playing{
+    background:#1f4f2f;
+    color:#6cff95;
+}
+
+.radio-section{
+    background:#25272B;
+    border:1px solid #34363A;
+    border-radius:14px;
+    padding:26px;
+    margin-bottom:20px;
+}
+
+.radio-section h3{
+    margin-top:0;
+    margin-bottom:18px;
+    color:#FFB300;
+    ffont-size:16px;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+}
+
+.radio-station-name{
+
+    font-size:42px;
+    font-weight:700;
+    color:#FFFFFF;
+
+    margin-top:10px;
+
+}
+
+.radio-artist{
+
+    font-size:34px;
+    font-weight:700;
+    color:#FFFFFF;
+
+    margin-top:10px;
+
+}
+
+.radio-title{
+
+    margin-top:12px;
+
+    font-size:24px;
+
+    color:#B6BAC3;
+
+}
+
+.radio-info{
+    display:grid;
+    gap:14px;
+}
+
+.info-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid #34363A;
+    padding-bottom:12px;
+}
+
+.info-row:last-child{
+    border-bottom:none;
+}
+
+.label{
+    color:#B6BAC3;
+}
+
+.value{
+    color:white;
+    font-weight:600;
+}
+
+.radio-controls{
+    display:flex;
+    justify-content:center;
+    gap:18px;
+    margin-top:30px;
+}
+
+.radio-button{
+
+    min-width:120px;
+    background:#FFB300;
+    color:#1B1B1D;
+
+    border:none;
+    border-radius:10px;
+
+    padding:12px 22px;
+
+    font-size:15px;
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:.2s;
+}
+
+.radio-button:hover{
+
+    transform:translateY(-2px);
+
+    filter:brightness(1.08);
+
+}
+
+.radio-button.stop{
+
+    background:#FF453A;
+    color:white;
+
+}/* =====================================================
+   Station Manager
+   ===================================================== */
+
+.station-list{
+
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+
+    margin-top:20px;
+
+    max-height:350px;
+    overflow-y:auto;
+
+}
+
+.station-item{
+
+    padding:12px 16px;
+
+    background:#2D3035;
+
+    border:1px solid #3B3E44;
+
+    border-radius:8px;
+
+    color:#F5F5F7;
+
+    cursor:pointer;
+
+    transition:.2s;
+
+}
+
+.station-item:hover{
+
+    background:#3A3D42;
+
+}
+
+.station-item.selected{
+
+    background:#FFB300;
+
+    color:#1B1B1D;
+
+    border-color:#FFB300;
+
+    font-weight:600;
+
+}
+
+/* ===================================================== */
+/* Station Manager Toolbar                               */
+/* ===================================================== */
+
+.station-modal-toolbar {
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+
+}
+
+.station-toolbar-row {
+
+    display: flex;
+    gap: 12px;
+
+}
+
+.station-toolbar-row .radio-button {
+
+    flex: 0 0 auto;
+
+}
+
+/* ==========================
+   Responsive
+   ========================== */
+
+@media (max-width:700px){
+
+    .radio-header{
+
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+
+    }
+
+    .info-row{
+
+        flex-direction:column;
+        align-items:flex-start;
+        gap:4px;
+
+    }
+
+    .radio-controls{
+
+        flex-direction:column;
+
+    }
+
+    .radio-button{
+
+        width:100%;
+
+    }
+
+}/* =====================================================
+   Station Modal
+   ===================================================== */
+
+.station-modal{
+
+    position:fixed;
+
+    inset:0;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    z-index:1000;
+
+}
+
+.station-modal-overlay{
+
+    position:absolute;
+
+    inset:0;
+
+    background:rgba(0,0,0,.65);
+
+    cursor:pointer;
+
+}
+
+.station-modal-window{
+
+    position:relative;
+
+    z-index:1;
+
+    width:90%;
+
+    max-width:700px;
+
+    max-height:85vh;
+
+    overflow:auto;
+
+    background:#25272B;
+
+    border:1px solid #3B3E44;
+
+    border-radius:14px;
+
+    box-shadow:0 20px 60px rgba(0,0,0,.45);
+
+}
+
+.station-modal-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:18px 22px;
+
+    border-bottom:1px solid #3B3E44;
+
+}
+
+.station-modal-header h2{
+
+    margin:0;
+
+    color:#F5F5F7;
+
+}
+
+.station-modal-close{
+
+    background:none;
+
+    border:none;
+
+    color:#F5F5F7;
+
+    font-size:22px;
+
+    cursor:pointer;
+
+}
+
+.station-modal-search{
+
+    padding:18px 22px;
+
+}
+
+.station-modal-search input{
+
+    width:100%;
+
+    padding:12px;
+
+    border-radius:8px;
+
+    border:1px solid #3B3E44;
+
+    background:#2D3035;
+
+    color:#F5F5F7;
+
+    box-sizing:border-box;
+
+}
+
+.station-modal-body{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:12px;
+
+    padding:22px;
+
+}
+
+.station-modal-body label{
+
+    color:#F5F5F7;
+
+    font-weight:600;
+
+}
+
+.station-modal-body input{
+
+    padding:12px;
+
+    border-radius:8px;
+
+    border:1px solid #3B3E44;
+
+    background:#2D3035;
+
+    color:#F5F5F7;
+
+    font-size:14px;
+
+    box-sizing:border-box;
+
+}
+
+.station-modal-footer {
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 12px;
+
+    padding: 18px 22px;
+
+    border-top: 1px solid #3B3E44;
+
+}
+
+/* ===================================================== */
+/* Disabled Buttons                                      */
+/* ===================================================== */
+
+.radio-button:disabled {
+
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+
+}
+
+/* ===================================================== */
+/* Volume Overlay                                        */
+/* ===================================================== */
+
+.hidden{
+    display:none !important;
+}
+
+.volume-overlay{
+
+    position:fixed;
+    inset:0;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:rgba(0,0,0,.65);
+
+    z-index:5000;
+
+}
+
+.volume-dialog{
+
+    position:relative;
+
+    width:180px;
+    height:520px;
+
+    background:#25272B;
+
+    border:1px solid #3B3E44;
+    border-radius:18px;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+
+    gap:24px;
+
+    box-shadow:0 18px 60px rgba(0,0,0,.45);
+
+}
+
+.volume-close{
+
+    position:absolute;
+    top:12px;
+    right:12px;
+
+    width:34px;
+    height:34px;
+
+    border:none;
+    border-radius:50%;
+
+    cursor:pointer;
+
+    background:#3A3D42;
+    color:white;
+
+    font-size:18px;
+
+}
+
+.volume-title{
+
+    color:#F5F5F7;
+
+    font-size:20px;
+    font-weight:600;
+
+}
+
+.volume-slider{
+
+    writing-mode:vertical-lr;
+    direction:rtl;
+
+    width:36px;
+    height:320px;
+
+    cursor:pointer;
+
+}
+
+.volume-value{
+
+    color:#F5F5F7;
+
+    font-size:22px;
+    font-weight:700;
+
+}
+/* ===================================================== */
+/* Stations Button                                       */
+/* ===================================================== */
+
+.stations-button-container {
+
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+
+}
+
+/* ===================================================== */
+/* Station Selector                                       */
+/* ===================================================== */
+
+.station-selector-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 20px;
+    width: 220px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.station-selector-item {
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #ffffff;
+    transition: background-color 0.2s;
+}
+
+.station-selector-item:hover {
+    background: rgba(255,255,255,0.12);
+}
+
+.station-selector-item.active {
+    background: #d8a100;
+    color: #000;
+    font-weight: 600;
+}
+
+/* ==========================================================
+   OLED DISPLAY
+========================================================== */
+
+.oled-settings{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    margin-top:18px;
+}
+
+.oled-row{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    gap:20px;
+}
+
+.oled-label{
+
+    color:var(--text-secondary);
+
+    font-size:.95rem;
+
+    font-weight:500;
+}
+
+.oled-input{
+
+    width:70px;
+
+    display:flex;
+
+    justify-content:flex-end;
+
+    align-items:center;
+}
+
+.oled-input input{
+
+    width:70px;
+
+    padding:8px;
+
+    text-align:center;
+
+    background:#1b1d21;
+
+    border:1px solid #444;
+
+    border-radius:6px;
+
+    color:#fff;
+
+    font-weight:600;
+}
+
+.oled-input span{
+
+    color:#999;
+
+    font-size:.9rem;
+}
+
+.oled-settings hr{
+
+    border:none;
+
+    border-top:1px solid rgba(255,255,255,.08);
+
+    margin:4px 0;
+}
+
+.oled-cards{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:12px;
+}
+
+.oled-cards strong{
+
+    color:var(--accent-color);
+
+    font-size:.85rem;
+
+    letter-spacing:.05em;
+
+    text-transform:uppercase;
+}
+
+.oled-cards label{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    color:var(--text-secondary);
+}
+
+.oled-switch-placeholder{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    color:#8fd18f;
+
+    font-size:.9rem;
+}
+
+/* ==========================================================
+   PREMIUM SWITCH
+========================================================== */
+
+.switch {
+
+    position: relative;
+
+    display: inline-block;
+
+    width: 48px;
+
+    height: 24px;
+
+}
+
+.switch input {
+
+    opacity: 0;
+
+    width: 0;
+
+    height: 0;
+
+}
+
+.slider {
+
+    position: absolute;
+
+    inset: 0;
+
+    cursor: pointer;
+
+    background: #444;
+
+    border-radius: 24px;
+
+    transition: .25s;
+
+}
+
+.slider::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 18px;
+
+    height: 18px;
+
+    left: 3px;
+
+    top: 3px;
+
+    border-radius: 50%;
+
+    background: white;
+
+    transition: .25s;
+
+}
+
+.switch input:checked + .slider {
+
+    background: var(--accent-color);
+
+}
+
+.switch input:checked + .slider::before {
+
+    transform: translateX(24px);
+
+}

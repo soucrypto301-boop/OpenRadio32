@@ -1,0 +1,407 @@
+/* ==========================================================
+   OpenRadio32 Control Center
+   Build 0.3 - Stable Base
+   components.css
+   ========================================================== */
+
+/* ---------- MAIN CONTENT ---------- */
+
+.main,
+#content{
+
+    width:100%;
+    height:100%;
+
+    box-sizing:border-box;
+}
+
+/* ---------- PANEL ---------- */
+
+.panel{
+
+    background:#25272B;
+
+    border:1px solid #34363A;
+
+    border-radius:12px;
+
+    padding:24px;
+
+    box-sizing:border-box;
+
+    margin-bottom:24px;
+}
+
+/* ---------- GRID ---------- */
+
+.grid{
+
+    display:grid;
+
+    gap:24px;
+
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+}
+
+/* ---------- TITLES ---------- */
+
+.panel h2{
+
+    margin:0 0 16px;
+
+    color:#F5F5F7;
+
+    font-size:24px;
+
+    font-weight:600;
+}
+
+.panel h3{
+
+    margin:16px 0 8px;
+
+    color:#FFB300;
+
+    font-size:18px;
+
+    font-weight:600;
+}
+
+/* ---------- TEXT ---------- */
+
+.panel p{
+
+    margin:8px 0;
+
+    color:#B6BAC3;
+
+    line-height:1.6;
+}
+
+.panel strong{
+
+    color:#F5F5F7;
+}
+
+/* ---------- CARDS ---------- */
+
+.card{
+
+    display:flex;
+
+    flex-direction:column;
+
+    background:#2B2E33;
+
+    border:1px solid #3A3D42;
+
+    border-radius:16px;
+
+    padding:20px;
+
+    min-height:160px;
+
+    box-sizing:border-box;
+
+    transition:
+        transform .18s ease,
+        border-color .18s ease,
+        box-shadow .18s ease;
+
+    box-shadow:
+        0 6px 18px rgba(0,0,0,.18);
+}
+
+.card:hover{
+
+    transform:translateY(-2px);
+
+    border-color:#4A4E54;
+
+    box-shadow:
+        0 10px 24px rgba(0,0,0,.28);
+}
+
+.card-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:14px;
+}
+
+.card-title{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    font-size:18px;
+
+    font-weight:600;
+
+    color:#F5F5F7;
+}
+
+.card-body{
+
+    flex:1;
+
+    display:flex;
+
+    align-items:flex-start;
+
+    color:#B6BAC3;
+
+    line-height:1.6;
+}
+
+.card-body-column{
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:stretch;
+}
+
+/* ---------- BUTTON ---------- */
+
+.button{
+
+    display:inline-flex;
+
+    align-items:center;
+    justify-content:center;
+
+    padding:10px 18px;
+
+    border:none;
+
+    border-radius:8px;
+
+    background:#FFB300;
+
+    color:#1B1B1D;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:opacity .2s;
+}
+
+.button:hover{
+
+    opacity:.90;
+}
+
+/* ---------- STATUS ---------- */
+
+.success{
+
+    color:#35C759;
+}
+
+.warning{
+
+    color:#FF9500;
+}
+
+.error{
+
+    color:#FF453A;
+}
+
+/* ---------- BADGES ---------- */
+
+.badge{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    padding:5px 12px;
+
+    min-width:70px;
+
+    border-radius:999px;
+
+    font-size:11px;
+
+    font-weight:700;
+
+    letter-spacing:.6px;
+
+    background:#35383D;
+
+    color:#F5F5F7;
+
+    text-transform:uppercase;
+}
+
+.badge-success{
+
+    background:rgba(53,199,89,.12);
+
+    color:#35C759;
+
+    border:1px solid rgba(53,199,89,.30);
+}
+
+
+/* ---------- BADGE WAITING ---------- */
+
+.badge-waiting{
+
+    background:rgba(255,179,0,.12);
+
+    color:#FFB300;
+
+    border:1px solid rgba(255,179,0,.30);
+}
+
+
+/* ---------- BADGE OFF ---------- */
+
+.badge-off{
+
+    background:rgba(142,142,147,.12);
+
+    color:#8E8E93;
+
+    border:1px solid rgba(142,142,147,.30);
+}
+
+
+/* ---------- BADGE OFFLINE ---------- */
+
+.badge-offline{
+
+    background:rgba(255,69,58,.12);
+
+    color:#FF453A;
+
+    border:1px solid rgba(255,69,58,.30);
+
+}.hidden {
+    display: none !important;
+}
+
+.lighting-disabled {
+
+    opacity: 0.45;
+
+}
+
+.lighting-disabled input {
+
+    pointer-events: none;
+
+}
+
+/* ==========================================================
+   INFORMATION ROW
+========================================================== */
+
+.info-row{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:10px 0;
+
+    border-bottom:1px solid rgba(255,255,255,.06);
+}
+
+.info-row:last-child{
+
+    border-bottom:none;
+}
+
+.info-row span{
+
+    color:#a8a8a8;
+
+    font-size:.95rem;
+}
+
+.info-row strong{
+
+    width:220px;
+
+    text-align:right;
+
+    color:#ffffff;
+
+    font-weight:600;
+}
+
+/* ==========================================================
+   SYSTEM ACTION BUTTONS
+========================================================== */
+
+.system-action-btn{
+
+    width:100%;
+
+    padding:16px 20px;
+
+    margin-bottom:12px;
+
+    background:#2b2f34;
+
+    border:1px solid #3b4148;
+
+    border-radius:8px;
+
+    color:#f0f0f0;
+
+    font-size:.95rem;
+
+    font-weight:600;
+
+    text-align:left;
+
+    cursor:pointer;
+
+    transition:all .2s ease;
+}
+
+.system-action-btn:hover{
+
+    background:#343940;
+
+    border-color:#4b525c;
+}
+
+.system-action-btn:last-child{
+
+    margin-bottom:0;
+}
+
+.system-action-btn.danger{
+
+    background:#332526;
+
+    border:1px solid #6f3b3d;
+
+    color:#ffb8b8;
+}
+
+.system-action-btn.danger:hover{
+
+    background:#402a2c;
+
+    border-color:#a04b4f;
+}

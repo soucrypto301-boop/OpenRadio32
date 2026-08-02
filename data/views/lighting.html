@@ -1,0 +1,146 @@
+<div class="lighting-page">
+
+    <!-- Header -->
+
+    <div class="lighting-header">
+
+        <h2>💡 Lighting</h2>
+
+        <span id="lightingStatus" class="badge badge-success">
+            READY
+        </span>
+
+    </div>
+
+    <!-- Grid -->
+<div class="lighting-grid">
+
+    <!-- Mode -->
+    <div class="panel lighting-card">
+
+        <h3>💡 Mode</h3>
+
+        <label for="lightingMode">Lighting Mode</label>
+
+        <select id="lightingMode">
+
+            <option value="off">
+                OFF
+            </option>
+
+            <option value="breathing" selected>
+                Valve Breathing
+            </option>
+
+            <option value="vu">
+                VU Meter
+            </option>
+
+        </select>
+
+    </div>
+
+    <!-- Lighting Controls -->
+    <div id="lightingControls">
+
+        <!-- Brightness -->
+        <div class="panel lighting-card">
+
+            <h3>🔆 Brightness</h3>
+
+            <input
+                type="range"
+                id="brightness"
+                min="0"
+                max="100"
+                value="75">
+
+            <div class="slider-labels">
+
+                <span>0%</span>
+
+                <strong id="brightnessValue">
+                    75%
+                </strong>
+
+                <span>100%</span>
+
+            </div>
+
+        </div>
+
+        <!-- Actions -->
+        <div class="panel lighting-card">
+
+            <h3>⚙️ Actions</h3>
+
+            <div class="lighting-buttons">
+
+                <button id="saveLighting" class="button">
+                    💾 Save
+                </button>
+
+                <button id="testLighting" class="button">
+                    🔄 Test
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- Dynamic Card -->
+        <div class="panel lighting-card" id="dynamicLightingCard">
+
+            <h3 id="dynamicTitle">
+                🌬 Valve Breathing
+            </h3>
+
+            <label id="dynamicLabel">
+                Breathing Speed
+            </label>
+
+            <input
+                type="range"
+                id="dynamicSlider"
+                min="0"
+                max="100"
+                value="50">
+
+            <div class="slider-labels">
+
+                <span id="dynamicMin">
+                    Slow
+                </span>
+
+                <strong id="dynamicValue">
+                    50%
+                </strong>
+
+                <span id="dynamicMax">
+                    Fast
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+    
+    <!-- Last Update -->
+
+    <div class="lighting-last-update">
+
+        <strong>Last Update:</strong>
+
+        <span id="lightingLastUpdate">
+
+            Never
+
+        </span>
+
+    </div>
+
+</div>
