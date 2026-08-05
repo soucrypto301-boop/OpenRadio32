@@ -97,3 +97,11 @@
 - [ ] Enclosure
 - [ ] User Manual
 - [ ] Release
+
+
+## Known Issue (Non-Blocking)
+
+Disabling the Weather or Markets card while it is currently displayed does not immediately return to the Radio screen. The new setting takes effect on the next display cycle or after a system restart.
+
+Priority: Low
+Status: Deferred

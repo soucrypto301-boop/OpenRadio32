@@ -31,6 +31,14 @@ extern bool weatherCardEnabled;
 
 extern bool marketsCardEnabled;
 
+extern bool showWeather;
+
+extern bool showMarkets;
+
+extern unsigned long radioTimer;
+
+void drawScreen();
+
 void connectStation();
 
 WebManager webManager;
@@ -192,6 +200,30 @@ if (request->hasParam("radioDisplayTime", true))
         marketsCardEnabled =
             request->getParam("marketsCard", true)->value() == "true";
 
+// Fechar imediatamente Weather
+if (!weatherCardEnabled && showWeather)
+{
+    Serial.println("[WEB] Fechar Weather");
+
+    showWeather = false;
+
+    radioTimer = millis();
+
+    drawScreen();
+}
+
+// Fechar imediatamente Markets
+if (!marketsCardEnabled && showMarkets)
+{
+    Serial.println("[WEB] Fechar Markets");
+
+    showMarkets = false;
+
+    radioTimer = millis();
+
+    drawScreen();
+}
+
     Serial.println("------ OLED Settings ------");
     Serial.print("Rotation: ");
     Serial.println(rotateDisplayCards);
@@ -207,6 +239,18 @@ if (request->hasParam("radioDisplayTime", true))
 
     Serial.print("Markets: ");
     Serial.println(marketsCardEnabled);
+
+    prefs.putBool("rotateCards", rotateDisplayCards);
+
+    prefs.putUInt("radioTime", radioDisplayTime);
+
+    prefs.putUInt("infoTime", informationDisplayTime);
+
+    prefs.putBool("weatherCard", weatherCardEnabled);
+
+    prefs.putBool("marketsCard", marketsCardEnabled);
+
+    Serial.println("[Prefs] Radio Settings gravadas");
 
     request->send(200, "text/plain", "OK");
 });
