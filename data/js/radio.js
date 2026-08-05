@@ -33,14 +33,107 @@ function setText(id, value) {
 
 export function updateRadio(data) {
 
-    document.getElementById("radioStatus").textContent = data.radioStatus;
-    document.getElementById("stationName").textContent = data.station;
-    document.getElementById("artistName").textContent = data.artist;
-    document.getElementById("titleName").textContent = data.title;
-    document.getElementById("codec").textContent = data.codec;
-    document.getElementById("bitrate").textContent = data.bitrate;
-    document.getElementById("sampleRate").textContent = data.sampleRate;
-    document.getElementById("streamStatus").textContent = data.streamStatus;
+    document.getElementById("radioStatus").textContent =
+        data.status;
+
+    document.getElementById("stationName").textContent =
+        data.station;
+
+    document.getElementById("artistName").textContent =
+        data.artist;
+
+    document.getElementById("titleName").textContent =
+        data.title;
+
+    document.getElementById("codec").textContent =
+        data.codec;
+
+    document.getElementById("bitrate").textContent =
+        data.bitrate;
+
+    document.getElementById("sampleRate").textContent =
+        data.sampleRate;
+
+    // streamStatus deixou de existir na API
+    // por isso usamos o mesmo estado
+
+    document.getElementById("streamStatus").textContent =
+        data.status;
+
+       
+}
+
+// ======================================================
+// Radio Settings
+// ======================================================
+
+export function updateRadioSettings(data) {
+
+    document.getElementById("oledRotation").checked =
+        data.rotateCards;
+
+    document.getElementById("radioDisplayTime").value =
+        data.radioDisplayTime;
+
+    document.getElementById("infoDisplayTime").value =
+        data.informationDisplayTime;
+
+    document.getElementById("showWeather").checked =
+        data.weatherCard;
+
+    document.getElementById("showMarkets").checked =
+        data.marketsCard;
+}
+
+async function saveDisplaySettings() {
+
+    console.log("A enviar POST...");
+
+    const settings = {
+
+        rotateCards:
+            document.getElementById("oledRotation").checked,
+
+        radioDisplayTime:
+            parseInt(document.getElementById("radioDisplayTime").value),
+
+        informationDisplayTime:
+            parseInt(document.getElementById("infoDisplayTime").value),
+
+        weatherCard:
+            document.getElementById("showWeather").checked,
+
+        marketsCard:
+            document.getElementById("showMarkets").checked
+
+    };
+
+    try {
+
+    const response = await fetch("/api/settings/radio", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+
+        body:
+            `rotateCards=${settings.rotateCards}` +
+            `&radioDisplayTime=${settings.radioDisplayTime}` +
+            `&informationDisplayTime=${settings.informationDisplayTime}` +
+            `&weatherCard=${settings.weatherCard}` +
+            `&marketsCard=${settings.marketsCard}`
+
+    });
+
+    console.log(await response.text());
+
+}
+catch (err)
+{
+    console.error(err);
+}
 
 }
 
@@ -466,10 +559,29 @@ const testRadio = {
 
 export async function initRadioPage() {
 
-const responseRadio = await fetch("/api/radio");
+    console.log("PASSO 1 - initRadioPage começou");
+
+    const responseRadio = await fetch("/api/radio");
+
 const radio = await responseRadio.json();
 
 updateRadio(radio);
+
+console.log("Vou pedir /api/settings/radio");
+
+const responseSettings =
+    await fetch("/api/settings/radio");
+
+console.log("Recebi resposta");
+
+const settings =
+    await responseSettings.json();
+
+console.log("JSON convertido");
+
+console.log(settings);
+
+updateRadioSettings(settings);
 
 
     stationManager.init();
@@ -509,8 +621,24 @@ setInterval(async () => {
 
 console.log("Stations API:", stations);
 
-    
+// ---------- OLED Display ----------
 
+document.getElementById("oledRotation")
+    ?.addEventListener("change", saveDisplaySettings);
+
+document.getElementById("radioDisplayTime")
+    ?.addEventListener("change", saveDisplaySettings);
+
+document.getElementById("infoDisplayTime")
+    ?.addEventListener("change", saveDisplaySettings);
+
+document.getElementById("showWeather")
+    ?.addEventListener("change", saveDisplaySettings);
+
+document.getElementById("showMarkets")
+    ?.addEventListener("change", saveDisplaySettings);
+
+    
 // ======================================================
 // Playback Buttons
 // ======================================================

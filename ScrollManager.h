@@ -20,11 +20,14 @@ public:
     void setText(const String &text);
     void draw(int y);
     void setArea(int x, int width);
+    void setImmediateScroll(bool enabled);
     void setFonts(const uint8_t *primaryFont,
                   const uint8_t *secondaryFont = nullptr);
 
     bool isScrolling() const;
     bool cycleCompleted();
+
+    
 
 private:
     String text;
@@ -43,6 +46,7 @@ private:
     ScrollState scrollState = SCROLL_IDLE;
     bool scrolling = false;
     bool cycleFinished = false;
+    bool immediateScroll = false;
 
     static constexpr int SCROLL_GAP = 20;
     static constexpr unsigned long SCROLL_SPEED = 18;

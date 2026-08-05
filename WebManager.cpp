@@ -19,6 +19,18 @@ extern volatile bool stationChangeRequested;
 extern Audio audio;
 extern Preferences prefs;
 
+// ---------- OLED Display ----------
+
+extern bool rotateDisplayCards;
+
+extern uint16_t radioDisplayTime;
+
+extern uint16_t informationDisplayTime;
+
+extern bool weatherCardEnabled;
+
+extern bool marketsCardEnabled;
+
 void connectStation();
 
 WebManager webManager;
@@ -72,32 +84,132 @@ void WebManager::setupApi()
         request->send(200, "application/json", json);
     });
 
-        // ==========================================================
-    // Radio Status API
-    // ==========================================================
+// ==========================================================
+// Radio Status API
+// ==========================================================
 
-    server.on("/api/radio", HTTP_GET, [](AsyncWebServerRequest *request)
-    {
-        String json = "{";
+server.on("/api/radio", HTTP_GET, [](AsyncWebServerRequest *request)
+{
+    String json = "{";
 
-        json += "\"status\":\"PLAYING\",";
+    json += "\"status\":\"PLAYING\",";
 
-        json += "\"station\":\"" + String(stations[currentStation].name) + "\",";
-        json += "\"stationId\":" + String(currentStation) + ",";
+    json += "\"station\":\"" + String(stations[currentStation].name) + "\",";
+    json += "\"stationId\":" + String(currentStation) + ",";
 
-        json += "\"artist\":\"" + artist + "\",";
-        json += "\"title\":\"" + song + "\",";
-        json += "\"codec\":\"MP3\",";
-        json += "\"bitrate\":\"128 kbps\",";
-        json += "\"sampleRate\":\"44.1 kHz\",";
-        json += "\"volume\":" + String(volume);
+    json += "\"artist\":\"" + artist + "\",";
+    json += "\"title\":\"" + song + "\",";
+    json += "\"codec\":\"MP3\",";
+    json += "\"bitrate\":\"128 kbps\",";
+    json += "\"sampleRate\":\"44.1 kHz\",";
+    json += "\"volume\":" + String(volume);
 
-        json += "}";
+    json += "}";
 
-          
-        
-                request->send(200, "application/json", json);
-    });
+    request->send(200, "application/json", json);
+});
+
+// ==========================================================
+// Radio Settings API (GET)
+// ==========================================================
+
+Serial.println(">>> A registar GET /api/radio/settings");
+
+server.on("/api/settings/radio", HTTP_GET,
+[](AsyncWebServerRequest *request)
+{
+    Serial.println("");
+Serial.println("########################################");
+Serial.println("#####  RADIO SETTINGS GET CHAMADO  #####");
+Serial.println("########################################");
+Serial.println("");
+
+    String json = "{";
+
+    json += "\"rotateCards\":";
+    json += (rotateDisplayCards ? "true" : "false");
+    json += ",";
+
+    json += "\"radioDisplayTime\":";
+    json += String(radioDisplayTime);
+    json += ",";
+
+    json += "\"informationDisplayTime\":";
+    json += String(informationDisplayTime);
+    json += ",";
+
+    json += "\"weatherCard\":";
+    json += (weatherCardEnabled ? "true" : "false");
+    json += ",";
+
+    json += "\"marketsCard\":";
+    json += (marketsCardEnabled ? "true" : "false");
+
+    json += "}";
+
+    request->send(200, "application/json", json);
+});
+
+// ==========================================================
+// Radio Settings API (POST)
+// ==========================================================
+
+Serial.println(">>> A registar POST /api/radio/settings");
+
+server.on("/api/settings/radio", HTTP_POST,
+[](AsyncWebServerRequest *request)
+{
+    Serial.println("[WEB] Radio Display Settings");
+
+    Serial.print("Tem radioDisplayTime? ");
+Serial.println(request->hasParam("radioDisplayTime", true));
+
+if (request->hasParam("radioDisplayTime", true))
+{
+    Serial.print("Valor recebido: ");
+    Serial.println(
+        request->getParam("radioDisplayTime", true)->value()
+    );
+}
+
+    if (request->hasParam("rotateCards", true))
+        rotateDisplayCards =
+            request->getParam("rotateCards", true)->value() == "true";
+
+    if (request->hasParam("radioDisplayTime", true))
+        radioDisplayTime =
+            request->getParam("radioDisplayTime", true)->value().toInt();
+
+    if (request->hasParam("informationDisplayTime", true))
+        informationDisplayTime =
+            request->getParam("informationDisplayTime", true)->value().toInt();
+
+    if (request->hasParam("weatherCard", true))
+        weatherCardEnabled =
+            request->getParam("weatherCard", true)->value() == "true";
+
+    if (request->hasParam("marketsCard", true))
+        marketsCardEnabled =
+            request->getParam("marketsCard", true)->value() == "true";
+
+    Serial.println("------ OLED Settings ------");
+    Serial.print("Rotation: ");
+    Serial.println(rotateDisplayCards);
+
+    Serial.print("Radio Time: ");
+    Serial.println(radioDisplayTime);
+
+    Serial.print("Info Time: ");
+    Serial.println(informationDisplayTime);
+
+    Serial.print("Weather: ");
+    Serial.println(weatherCardEnabled);
+
+    Serial.print("Markets: ");
+    Serial.println(marketsCardEnabled);
+
+    request->send(200, "text/plain", "OK");
+});
 
 // ==========================================================
 // Weather API
@@ -219,18 +331,6 @@ server.on("/api/weather/settings", HTTP_GET,
     json += "}";
 
     request->send(200, "application/json", json);
-});
-
-// ==========================================================
-// Weather Update
-// ==========================================================
-
-server.on("/api/weather/update", HTTP_POST,
-[](AsyncWebServerRequest *request)
-{
-    updateWeather();
-
-    request->send(200, "text/plain", "OK");
 });
 
 

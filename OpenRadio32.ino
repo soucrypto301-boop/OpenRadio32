@@ -66,6 +66,7 @@ LedManager ledManager(RGB_PIN, RGB_LEDS);
 ScrollManager stationScroll;
 ScrollManager artistScroll;
 ScrollManager songScroll;
+ScrollManager cityScroll;
 
 //--------------- Audio ----------------
 
@@ -99,6 +100,18 @@ bool metadataScrolling = false;
 bool displayNeedsRefresh = false;
 bool showWeather = false;
 bool showMarkets = false;
+
+//---------------- OLED Display ----------------
+
+bool rotateDisplayCards = true;
+
+uint16_t radioDisplayTime = 15;
+
+uint16_t informationDisplayTime = 8;
+
+bool weatherCardEnabled = true;
+
+bool marketsCardEnabled = true;
 
 unsigned long weatherTimer = 0;
 unsigned long metadataTimer = 0;
@@ -264,8 +277,8 @@ void drawWeatherCard()
     oled.drawXBMP(2, 16, 24, 24, getWeatherIcon());
 
     // Cidade
-    oled.setFont(u8g2_font_helvB14_tf);
-    oled.drawUTF8(42, 19, getCity().c_str());
+    cityScroll.setText(getCity());
+    cityScroll.draw(19);
 
     // Linha horizontal
     oled.drawHLine(42, 28, 68);
@@ -697,6 +710,16 @@ stationScroll.setFonts(
     u8g2_font_helvB14_tf,
     u8g2_font_helvB10_tf
 );
+
+cityScroll.begin(&oled);
+
+cityScroll.setFonts(
+    u8g2_font_helvB14_tf,
+    u8g2_font_helvB10_tf
+);
+
+cityScroll.setArea(42, 68);
+
 stationScroll.setArea(0, 128);
 
 // Artista
@@ -760,6 +783,21 @@ configTzTime(tzInfo, ntpServer);
     // Inicializa a memória
     
     prefs.begin("radio", false);
+
+    rotateDisplayCards =
+    prefs.getBool("rotateCards", true);
+
+radioDisplayTime =
+    prefs.getUInt("radioTime", 15);
+
+informationDisplayTime =
+    prefs.getUInt("infoTime", 8);
+
+weatherCardEnabled =
+    prefs.getBool("weatherCard", true);
+
+marketsCardEnabled =
+    prefs.getBool("marketsCard", true);
 
 // Lê o último volume gravado
 volume = prefs.getInt("volume", 12);
@@ -914,16 +952,18 @@ if (stationChangeRequested)
     }
     
     handleStationMode();
-    
-    handleVolumePopup();
-    
-    handleMetadata();
 
+handleVolumePopup();
+
+handleMetadata();
+
+if (rotateDisplayCards)
+{
     handleWeather();
-
     handleMarkets();
+}
 
-   if (millis() - lastWeatherUpdate >= getWeatherUpdateInterval())
+if (millis() - lastWeatherUpdate >= getWeatherUpdateInterval())
 {
     lastWeatherUpdate = millis();
 
@@ -939,7 +979,7 @@ void handleMarkets()
     if (!showMarkets)
         return;
 
-    if (millis() - marketTimer >= 3000)
+    if (millis() - marketTimer >= (informationDisplayTime * 1000UL))
     {
         marketTimer = millis();
 
@@ -996,34 +1036,61 @@ void handleMetadata()
 
 void handleWeather()
 {
-    // Rádio -> Meteorologia
-    if (!showWeather &&
-        !showMarkets &&
-        millis() - radioTimer >= DEFAULT_RADIO_TIME)
+    // Rádio -> Meteorologia ou Markets
+if (!showWeather &&
+    !showMarkets &&
+    millis() - radioTimer >= (radioDisplayTime * 1000UL))
+{
+    if (weatherCardEnabled)
     {
         Serial.println("Radio -> Weather");
 
         showWeather = true;
         weatherTimer = millis();
+    }
+    else if (marketsCardEnabled)
+    {
+        Serial.println("Radio -> Markets");
 
-        drawScreen();
-        return;
+        currentMarket = 0;
+        marketTimer = millis();
+
+        updateMarkets("bitcoin", "BTC");
+
+        showMarkets = true;
+    }
+    else
+    {
+        radioTimer = millis();
     }
 
-    // Meteorologia -> Markets
+    drawScreen();
+    return;
+}
+
+// Meteorologia -> Markets ou Rádio
 if (showWeather &&
-    millis() - weatherTimer >= DEFAULT_WEATHER_TIME)
+    millis() - weatherTimer >= (informationDisplayTime * 1000UL))
 {
-    Serial.println("Weather -> Markets");
-    
     showWeather = false;
 
-    currentMarket = 0;
-    marketTimer = millis();
+    if (marketsCardEnabled)
+    {
+        Serial.println("Weather -> Markets");
 
-    updateMarkets("bitcoin", "BTC");
+        currentMarket = 0;
+        marketTimer = millis();
 
-    showMarkets = true;
+        updateMarkets("bitcoin", "BTC");
+
+        showMarkets = true;
+    }
+    else
+    {
+        Serial.println("Weather -> Radio");
+
+        radioTimer = millis();
+    }
 
     drawScreen();
 }

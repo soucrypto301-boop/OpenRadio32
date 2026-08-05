@@ -18,6 +18,11 @@ void ScrollManager::setFonts(const uint8_t *primaryFont,
     this->secondaryFont = secondaryFont;
 }
 
+void ScrollManager::setImmediateScroll(bool enabled)
+{
+    immediateScroll = enabled;
+}
+
 void ScrollManager::setArea(int x, int width)
 {
     this->x = x;
@@ -50,6 +55,7 @@ bool ScrollManager::isScrolling() const
 
 void ScrollManager::draw(int y)
 {
+
     if (text.isEmpty() || display == nullptr || primaryFont == nullptr)
         return;
 
