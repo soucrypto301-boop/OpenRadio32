@@ -117,6 +117,7 @@ Serial.println("%");
     return (httpCode == HTTP_CODE_OK);
 }
 
+
 bool refreshMarkets()
 {
     String ids =
@@ -247,6 +248,21 @@ bool loadMarketSettings()
     markets[2].symbol = prefs.getString("market3Symbol", markets[2].id);
 
     prefs.end();
+
+    Serial.println("----- Preferences carregadas -----");
+
+for (uint8_t i = 0; i < MAX_MARKETS; i++)
+{
+    Serial.printf(
+        "%d | id=%s | name=%s | symbol='%s'\n",
+        i,
+        markets[i].id.c_str(),
+        markets[i].name.c_str(),
+        markets[i].symbol.c_str()
+    );
+}
+
+Serial.println("----------------------------------");
 
     Serial.println("[Markets] Settings loaded");
 

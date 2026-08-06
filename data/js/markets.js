@@ -85,9 +85,7 @@ export function initMarketsPage()
     marketResults3 =
         document.getElementById("marketResults3");
 
-    refreshIntervalSelect =
-        document.getElementById("marketRefreshInterval");
-
+    
     initMarketSearch();
 
     loadSettings();
@@ -283,21 +281,11 @@ async function loadSettings()
 
         marketSearch1.dataset.id = settings.asset1 || "";
         marketSearch2.dataset.id = settings.asset2 || "";
-        marketSearch3.dataset.id = settings.asset3 || "";
-
-        refreshIntervalSelect.value =
-            settings.refreshInterval;
-
-            // Reiniciar temporizador automático
-if (refreshTimer)
-{
-    clearInterval(refreshTimer);
-}
-
-refreshTimer = setInterval(
-    refreshMarkets,
-    Number(settings.refreshInterval) * 1000
-);
+        
+        
+        console.log("DS1 =", marketSearch1.dataset.symbol);
+        console.log("DS2 =", marketSearch2.dataset.symbol);
+        console.log("DS3 =", marketSearch3.dataset.symbol);
 
         marketData[0].id = settings.asset1 || "";
         marketData[1].id = settings.asset2 || "";
@@ -442,35 +430,21 @@ function formatSymbol(symbol)
 ========================================================== */
 
 async function saveSettings()
-{
+
+{   console.log("SAVE DS1 =", marketSearch1.dataset.symbol);
+    console.log("SAVE DS2 =", marketSearch2.dataset.symbol);
+    console.log("SAVE DS3 =", marketSearch3.dataset.symbol);
+    
     const settings =
 {
     asset1:
         marketSearch1.dataset.id || "",
 
-    asset1Name:
-        marketSearch1.value || "",
-
-    asset1Symbol:
-        marketSearch1.dataset.symbol || "",
-
     asset2:
         marketSearch2.dataset.id || "",
 
-    asset2Name:
-        marketSearch2.value || "",
-
-    asset2Symbol:
-        marketSearch2.dataset.symbol || "",
-
     asset3:
         marketSearch3.dataset.id || "",
-
-    asset3Name:
-        marketSearch3.value || "",
-
-    asset3Symbol:
-        marketSearch3.dataset.symbol || "",
 
     refreshInterval:
         refreshIntervalSelect.value
@@ -480,9 +454,7 @@ async function saveSettings()
 
     console.table(settings);
 
-    console.log("asset1Symbol =", settings.asset1Symbol);
-    console.log("asset2Symbol =", settings.asset2Symbol);
-    console.log("asset3Symbol =", settings.asset3Symbol);
+    
 
     try
     {
@@ -558,6 +530,23 @@ async function refreshMarkets()
         marketData = markets;
 
         updateMarketCards();
+
+        // Atualizar hora da última atualização
+        const lastUpdate =
+            document.getElementById("marketsLastUpdate");
+
+        if (lastUpdate)
+        {
+            lastUpdate.textContent =
+                new Date().toLocaleTimeString(
+                    [],
+                    {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit"
+                    }
+                );
+        }
 
         if (statusElement)
         {
