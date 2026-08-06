@@ -1,14 +1,14 @@
-/* =========================================================
+/* ==========================================================
    OpenRadio32 Control Center
    Markets Module
-   Developer Preview
-========================================================= */
+   Version 2.0
+========================================================== */
 
-'use strict';
+"use strict";
 
-/* =========================================================
-   DOM ELEMENTS
-========================================================= */
+/* ==========================================================
+   DOM
+========================================================== */
 
 let statusElement;
 
@@ -22,213 +22,121 @@ let marketResults3;
 
 let refreshIntervalSelect;
 
-/* =========================================================
-   DUMMY DATA
-   (Temporary until ESP32 API is available)
-========================================================= */
+let refreshTimer = null;
 
-let marketData = [
+/* ==========================================================
+   Runtime Data
+========================================================== */
 
+let marketData =
+[
     {
-        name: "Bitcoin",
-        symbol: "BTC",
-        icon: "₿",
-        price: "$117,250",
-        change: 1.84
+        id: "",
+        name: "",
+        symbol: "",
+        icon: "",
+        price: 0,
+        change: 0
     },
-
     {
-        name: "Ethereum",
-        symbol: "ETH",
-        icon: "Ξ",
-        price: "$3,780",
-        change: -0.91
+        id: "",
+        name: "",
+        symbol: "",
+        icon: "",
+        price: 0,
+        change: 0
     },
-
     {
-        name: "Solana",
-        symbol: "SOL",
-        icon: "◎",
-        price: "$182",
-        change: 3.27
+        id: "",
+        name: "",
+        symbol: "",
+        icon: "",
+        price: 0,
+        change: 0
     }
-
 ];
 
-/* =========================================================
-   AVAILABLE ASSETS
-========================================================= */
+/* ==========================================================
+   Initialization
+========================================================== */
 
-const marketAssets = [
-
-    {
-        name: "Bitcoin",
-        symbol: "BTC",
-        icon: "₿"
-    },
-
-    {
-        name: "Ethereum",
-        symbol: "ETH",
-        icon: "Ξ"
-    },
-
-    {
-        name: "Solana",
-        symbol: "SOL",
-        icon: "◎"
-    },
-
-    {
-        name: "Avalanche",
-        symbol: "AVAX",
-        icon: "🔺"
-    },
-
-    {
-        name: "Chainlink",
-        symbol: "LINK",
-        icon: "🔗"
-    },
-
-    {
-        name: "XRP",
-        symbol: "XRP",
-        icon: "✕"
-    }
-
-];
-
-/* =========================================================
-   INITIALIZE
-========================================================= */
-
-export function initMarketsPage() {
-
+export function initMarketsPage()
+{
     console.log("Markets initialized");
 
-    statusElement = document.getElementById("marketsStatus");
+    statusElement =
+        document.getElementById("marketsStatus");
 
-    marketSearch1 = document.getElementById("marketSearch1");
-    marketSearch2 = document.getElementById("marketSearch2");
-    marketSearch3 = document.getElementById("marketSearch3");
+    marketSearch1 =
+        document.getElementById("marketSearch1");
 
-    marketResults1 = document.getElementById("marketResults1");
-    marketResults2 = document.getElementById("marketResults2");
-    marketResults3 = document.getElementById("marketResults3");
+    marketSearch2 =
+        document.getElementById("marketSearch2");
 
-    refreshIntervalSelect = document.getElementById("marketRefreshInterval");
+    marketSearch3 =
+        document.getElementById("marketSearch3");
 
-    updateMarketCards();
+    marketResults1 =
+        document.getElementById("marketResults1");
+
+    marketResults2 =
+        document.getElementById("marketResults2");
+
+    marketResults3 =
+        document.getElementById("marketResults3");
+
+    refreshIntervalSelect =
+        document.getElementById("marketRefreshInterval");
 
     initMarketSearch();
 
+    loadSettings();
 }
 
-/* =========================================================
-   UPDATE CARDS
-========================================================= */
+/* ==========================================================
+   CoinGecko Search
+========================================================== */
 
-function updateMarketCards() {
+async function searchCoinGecko(query)
+{
+    try
+    {
+        const response =
+            await fetch(
+                `https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(query)}`
+            );
 
-    marketData.forEach((asset, index) => {
+        if (!response.ok)
+            throw new Error("CoinGecko request failed");
 
-        const number = index + 1;
+        const data = await response.json();
 
-        document.getElementById(`market${number}Icon`).textContent = asset.icon;
+        return data.coins.map(coin => ({
 
-        document.getElementById(`market${number}Name`).textContent = asset.name;
+            id: coin.id,
 
-        document.getElementById(`market${number}Symbol`).textContent = asset.symbol;
+            name: coin.name,
 
-        document.getElementById(`market${number}Price`).textContent = asset.price;
+            symbol: coin.symbol.toUpperCase(),
 
-        const changeElement = document.getElementById(`market${number}Change`);
+            icon: coin.thumb
 
-        if (asset.change >= 0) {
+        }));
+    }
+    catch(error)
+    {
+        console.error(error);
 
-            changeElement.className = "market-change positive";
-            changeElement.textContent = `▲ ${asset.change.toFixed(2)} %`;
-
-        } else {
-
-            changeElement.className = "market-change negative";
-            changeElement.textContent = `▼ ${Math.abs(asset.change).toFixed(2)} %`;
-
-        }
-
-    });
-
+        return [];
+    }
 }
 
-/* =========================================================
-   SAVE SETTINGS
-========================================================= */
+/* ==========================================================
+   Search Boxes
+========================================================== */
 
-function saveSettings() {
-
-    const settings = {
-
-        asset1: asset1Select.value,
-        asset2: asset2Select.value,
-        asset3: asset3Select.value,
-
-        refreshInterval: refreshIntervalSelect.value
-
-    };
-
-    console.log("Markets settings saved.");
-
-    console.table(settings);
-
-    /*
-        Future:
-
-        fetch('/api/markets/settings', {
-
-            method: 'POST',
-            headers: {
-                'Content-Type':'application/json'
-            },
-            body: JSON.stringify(settings)
-
-        });
-
-    */
-
-}
-
-/* =========================================================
-   REFRESH
-========================================================= */
-
-function refreshMarkets() {
-
-    console.log("Refreshing market data...");
-
-    statusElement.textContent = "ONLINE";
-
-    statusElement.classList.remove("offline");
-
-    statusElement.classList.add("online");
-
-    updateMarketCards();
-
-    /*
-        Future:
-
-        fetch('/api/markets')
-
-    */
-
-}
-
-/* =========================================================
-   SEARCH INITIALIZATION
-========================================================= */
-
-function initMarketSearch() {
-
+function initMarketSearch()
+{
     initSearchBox(
         marketSearch1,
         marketResults1,
@@ -246,129 +154,432 @@ function initMarketSearch() {
         marketResults3,
         2
     );
-
 }
 
-/* =========================================================
-   SEARCH BOX
-========================================================= */
-
-function initSearchBox(input, resultsContainer, cardIndex) {
-
-    input.addEventListener("input", () => {
-
-        const search = input.value.trim().toLowerCase();
-        
-        console.log("Pesquisa:", search);
-
-        resultsContainer.innerHTML = "";
-
-        if (search.length < 2) {
-            return;
-        }
-
-        const results = marketAssets.filter(asset =>
-
-            asset.name.toLowerCase().includes(search) ||
-            asset.symbol.toLowerCase().includes(search)
-
-        );
-
-        renderSearchResults(
-            results,
-            resultsContainer,
-            input,
-            cardIndex
-        );
-
-    });
-
-}
-
-/* =========================================================
-   RENDER SEARCH RESULTS
-========================================================= */
-
-function renderSearchResults(results, resultsContainer, input, cardIndex) {
-
-    resultsContainer.innerHTML = "";
-
-    results.forEach(asset => {
-
-        const item = document.createElement("div");
-
-        item.className = "market-result-item";
-
-        item.innerHTML = `
-            <span class="market-result-icon">${asset.icon}</span>
-            <span class="market-result-name">${asset.name}</span>
-            <span class="market-result-symbol">${asset.symbol}</span>
-        `;
-
-        item.addEventListener("click", () => {
-
-            input.value = asset.name;
+function initSearchBox(
+    input,
+    resultsContainer,
+    cardIndex
+)
+{
+    input.addEventListener(
+        "input",
+        async () =>
+        {
+            const search =
+                input.value.trim();
 
             resultsContainer.innerHTML = "";
 
-            marketData[cardIndex] = {
+            if (search.length < 2)
+                return;
 
-                ...asset,
+            const results =
+                await searchCoinGecko(search);
 
-                price: "$0.00",
-
-                change: 0
-
-            };
-
-            updateMarketCards();
-
-        });
-
-        resultsContainer.appendChild(item);
-
-    });
-
+            renderSearchResults(
+                results,
+                resultsContainer,
+                input,
+                cardIndex
+            );
+        }
+    );
 }
 
-/* =========================================================
-   FUTURE API
-========================================================= */
+/* ==========================================================
+   Render Search Results
+========================================================== */
 
-/*
+function renderSearchResults(
+    results,
+    resultsContainer,
+    input,
+    cardIndex
+)
+{
+    resultsContainer.innerHTML = "";
 
-GET
-
-/api/markets
-
-Returns
-
-[
+    results.forEach(asset =>
     {
-        name,
-        symbol,
-        icon,
-        price,
-        change
+        const item =
+            document.createElement("div");
+
+        item.className =
+            "market-result-item";
+
+        item.innerHTML =
+        `
+        <img
+            class="market-result-icon"
+            src="${asset.icon}"
+            alt="${asset.symbol}"
+        >
+
+        <span class="market-result-name">
+            ${asset.name}
+        </span>
+
+        <span class="market-result-symbol">
+            ${asset.symbol}
+        </span>
+        `;
+
+        item.addEventListener(
+            "click",
+            () =>
+            {
+                input.value = asset.name;
+
+                input.dataset.id = asset.id;
+                input.dataset.name = asset.name;
+                input.dataset.symbol = asset.symbol;
+
+                resultsContainer.innerHTML = "";
+
+                marketData[cardIndex] =
+                {
+                    ...asset,
+
+                    price: 0,
+
+                    change: 0
+                };
+
+                updateMarketCards();
+
+                saveSettings();
+            }
+        );
+
+        resultsContainer.appendChild(item);
+    });
+}
+
+/* ==========================================================
+   Load Settings
+========================================================== */
+
+async function loadSettings()
+{
+    try
+    {
+        const response =
+            await fetch("/api/settings/markets");
+
+        if (!response.ok)
+            throw new Error("Unable to load settings");
+
+        const settings =
+            await response.json();
+
+        console.log("Markets Settings");
+
+        console.table(settings);
+
+        marketSearch1.value = settings.asset1 || "";
+        marketSearch2.value = settings.asset2 || "";
+        marketSearch3.value = settings.asset3 || "";
+
+        marketSearch1.dataset.id = settings.asset1 || "";
+        marketSearch2.dataset.id = settings.asset2 || "";
+        marketSearch3.dataset.id = settings.asset3 || "";
+
+        refreshIntervalSelect.value =
+            settings.refreshInterval;
+
+            // Reiniciar temporizador automático
+if (refreshTimer)
+{
+    clearInterval(refreshTimer);
+}
+
+refreshTimer = setInterval(
+    refreshMarkets,
+    Number(settings.refreshInterval) * 1000
+);
+
+        marketData[0].id = settings.asset1 || "";
+        marketData[1].id = settings.asset2 || "";
+        marketData[2].id = settings.asset3 || "";
+
+        await refreshMarkets();
     }
-]
+    catch(error)
+    {
+        console.error(error);
 
---------------------------------------------------------
+        if (statusElement)
+        {
+            statusElement.textContent = "OFFLINE";
 
-GET
+            statusElement.classList.remove("online");
 
-/api/markets/settings
+            statusElement.classList.add("offline");
+        }
+    }
+}
 
---------------------------------------------------------
+/* ==========================================================
+   Update Market Cards
+========================================================== */
 
-POST
+function updateMarketCards()
+{
+    marketData.forEach((asset, index) =>
+    {
+        const number = index + 1;
 
-/api/markets/settings
+        // Nome
+        document.getElementById(`market${number}Name`).textContent =
+            formatName(asset.name || asset.id);
 
---------------------------------------------------------
+        // Símbolo
+        document.getElementById(`market${number}Symbol`).textContent =
+            formatSymbol(asset.symbol || asset.id);
 
-POST
+        document.getElementById(`market${number}Price`).textContent =
+            formatPrice(asset.price);
 
-/api/markets/refresh
+        const changeElement =
+            document.getElementById(`market${number}Change`);
 
-*/
+        if ((asset.change ?? 0) >= 0)
+        {
+            changeElement.className =
+                "market-change positive";
+
+            changeElement.textContent =
+                `▲ ${(asset.change ?? 0).toFixed(2)} %`;
+        }
+        else
+        {
+            changeElement.className =
+                "market-change negative";
+
+            changeElement.textContent =
+                `▼ ${Math.abs(asset.change).toFixed(2)} %`;
+        }
+
+        const icon =
+            document.getElementById(`market${number}Icon`);
+
+        if (asset.icon)
+        {
+            icon.innerHTML =
+                `<img src="${asset.icon}" class="market-card-icon" alt="${asset.symbol}">`;
+        }
+        else
+        {
+            icon.innerHTML = "";
+        }
+    });
+}
+
+/* ==========================================================
+   Price Formatter
+========================================================== */
+
+function formatPrice(price)
+{
+    const value = Number(price) || 0;
+
+    if (value >= 1000)
+        return value.toFixed(0);
+
+    if (value >= 1)
+        return value.toFixed(2);
+
+    return value.toFixed(4);
+}
+
+/* ==========================================================
+   Name Formatter
+========================================================== */
+
+function formatName(name)
+{
+    if (!name)
+        return "---";
+
+    return name.charAt(0).toUpperCase() +
+           name.slice(1).toLowerCase();
+}
+
+/* ==========================================================
+   Symbol Formatter
+========================================================== */
+
+function formatSymbol(symbol)
+{
+    switch ((symbol || "").toLowerCase())
+    {
+        case "bitcoin":
+            return "BTC";
+
+        case "ethereum":
+            return "ETH";
+
+        case "solana":
+            return "SOL";
+
+        case "cardano":
+            return "ADA";
+
+        case "dogecoin":
+            return "DOGE";
+
+        case "kaspa":
+            return "KAS";
+
+        default:
+            return (symbol || "").toUpperCase();
+    }
+}
+
+/* ==========================================================
+   Save Settings
+========================================================== */
+
+async function saveSettings()
+{
+    const settings =
+{
+    asset1:
+        marketSearch1.dataset.id || "",
+
+    asset1Name:
+        marketSearch1.value || "",
+
+    asset1Symbol:
+        marketSearch1.dataset.symbol || "",
+
+    asset2:
+        marketSearch2.dataset.id || "",
+
+    asset2Name:
+        marketSearch2.value || "",
+
+    asset2Symbol:
+        marketSearch2.dataset.symbol || "",
+
+    asset3:
+        marketSearch3.dataset.id || "",
+
+    asset3Name:
+        marketSearch3.value || "",
+
+    asset3Symbol:
+        marketSearch3.dataset.symbol || "",
+
+    refreshInterval:
+        refreshIntervalSelect.value
+};
+
+    console.log("Saving Markets Settings");
+
+    console.table(settings);
+
+    console.log("asset1Symbol =", settings.asset1Symbol);
+    console.log("asset2Symbol =", settings.asset2Symbol);
+    console.log("asset3Symbol =", settings.asset3Symbol);
+
+    try
+    {
+        const response =
+            await fetch(
+                "/api/settings/markets",
+                {
+                    method: "POST",
+
+                    headers:
+                    {
+                        "Content-Type":
+                            "application/x-www-form-urlencoded"
+                    },
+
+                    body:
+                        new URLSearchParams(settings)
+                }
+            );
+
+        if (!response.ok)
+            throw new Error("Save failed");
+
+        const result =
+    await response.text();
+
+console.log(result);
+
+// Atualizar imediatamente os cartões
+await refreshMarkets();
+
+if (statusElement)
+{
+    statusElement.textContent = "ONLINE";
+
+    statusElement.classList.remove("offline");
+
+    statusElement.classList.add("online");
+}
+    }
+    catch(error)
+    {
+        console.error(error);
+
+        if (statusElement)
+        {
+            statusElement.textContent = "OFFLINE";
+
+            statusElement.classList.remove("online");
+
+            statusElement.classList.add("offline");
+        }
+    }
+}
+
+/* ==========================================================
+   Refresh Markets
+========================================================== */
+
+async function refreshMarkets()
+{
+    try
+    {
+        const response =
+            await fetch("/api/markets");
+
+        if (!response.ok)
+            throw new Error("Unable to load markets");
+
+        const markets =
+            await response.json();
+
+        marketData = markets;
+
+        updateMarketCards();
+
+        if (statusElement)
+        {
+            statusElement.textContent = "ONLINE";
+
+            statusElement.classList.remove("offline");
+
+            statusElement.classList.add("online");
+        }
+    }
+    catch(error)
+    {
+        console.error(error);
+
+        if (statusElement)
+        {
+            statusElement.textContent = "OFFLINE";
+
+            statusElement.classList.remove("online");
+
+            statusElement.classList.add("offline");
+        }
+    }
+}
+

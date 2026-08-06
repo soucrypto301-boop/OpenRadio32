@@ -5,6 +5,7 @@
 #include <Audio.h>
 #include <Preferences.h>
 #include "Weather.h"
+#include "Markets.h"
 
 
 extern String stationName;
@@ -253,6 +254,168 @@ if (!marketsCardEnabled && showMarkets)
     Serial.println("[Prefs] Radio Settings gravadas");
 
     request->send(200, "text/plain", "OK");
+});
+
+// ==========================================================
+// Markets Settings API (GET)
+// ==========================================================
+
+Serial.println(">>> A registar GET /api/settings/markets");
+
+server.on("/api/settings/markets", HTTP_GET,
+[](AsyncWebServerRequest *request)
+{
+    String json = "{";
+
+    json += "\"asset1\":\"" +
+            prefs.getString("market1", "bitcoin") +
+            "\",";
+
+    json += "\"asset2\":\"" +
+            prefs.getString("market2", "ethereum") +
+            "\",";
+
+    json += "\"asset3\":\"" +
+            prefs.getString("market3", "solana") +
+            "\",";
+
+    json += "\"refreshInterval\":" +
+            String(prefs.getUInt("marketRefresh", 60));
+
+    json += "}";
+
+    request->send(200, "application/json", json);
+});
+
+// ==========================================================
+// Markets Settings API (POST)
+// ==========================================================
+
+server.on("/api/settings/markets", HTTP_POST,
+[](AsyncWebServerRequest *request)
+{
+        if (request->hasParam("asset1", true))
+    {
+        prefs.putString(
+            "market1",
+            request->getParam("asset1", true)->value()
+        );
+
+        if (request->hasParam("asset1Name", true))
+            prefs.putString(
+                "market1Name",
+                request->getParam("asset1Name", true)->value()
+            );
+
+        if (request->hasParam("asset1Symbol", true))
+            prefs.putString(
+                "market1Symbol",
+                request->getParam("asset1Symbol", true)->value()
+            );
+
+        Serial.print("asset1 = ");
+        Serial.println(request->getParam("asset1", true)->value());
+    }
+
+    if (request->hasParam("asset2", true))
+    {
+        prefs.putString(
+            "market2",
+            request->getParam("asset2", true)->value()
+        );
+
+        if (request->hasParam("asset2Name", true))
+            prefs.putString(
+                "market2Name",
+                request->getParam("asset2Name", true)->value()
+            );
+
+        if (request->hasParam("asset2Symbol", true))
+            prefs.putString(
+                "market2Symbol",
+                request->getParam("asset2Symbol", true)->value()
+            );
+
+        Serial.print("asset2 = ");
+        Serial.println(request->getParam("asset2", true)->value());
+    }
+
+    if (request->hasParam("asset3", true))
+    {
+        prefs.putString(
+            "market3",
+            request->getParam("asset3", true)->value()
+        );
+
+        if (request->hasParam("asset3Name", true))
+            prefs.putString(
+                "market3Name",
+                request->getParam("asset3Name", true)->value()
+            );
+
+        if (request->hasParam("asset3Symbol", true))
+            prefs.putString(
+                "market3Symbol",
+                request->getParam("asset3Symbol", true)->value()
+            );
+
+        Serial.print("asset3 = ");
+        Serial.println(request->getParam("asset3", true)->value());
+    }
+
+    if (request->hasParam("refreshInterval", true))
+    {
+        prefs.putUInt(
+            "marketRefresh",
+            request->getParam("refreshInterval", true)->value().toInt()
+        );
+    }
+
+    Serial.println("[Prefs] Markets Settings gravadas");
+
+    // Atualizar imediatamente os Markets
+    loadMarketSettings();
+    refreshMarkets();
+
+    request->send(200, "text/plain", "OK");
+});
+
+// ==========================================================
+// Markets API
+// ==========================================================
+
+server.on("/api/markets", HTTP_GET,
+[](AsyncWebServerRequest *request)
+{
+    String json = "[";
+
+    for (uint8_t i = 0; i < 3; i++)
+    {
+        const MarketAsset& market = getMarket(i);
+
+        if (i > 0)
+            json += ",";
+
+        json += "{";
+
+        json += "\"id\":\"" + market.id + "\",";
+        json += "\"name\":\"" + market.name + "\",";
+        json += "\"symbol\":\"" + market.symbol + "\",";
+        json += "\"icon\":\"" + market.icon + "\",";
+        json += "\"price\":" + String(market.price, 8) + ",";
+        json += "\"change\":" + String(market.change24h, 2);
+
+        json += "}";
+
+    }
+
+    json += "]";
+
+    request->send(
+        200,
+        "application/json",
+        json
+    );
 });
 
 // ==========================================================

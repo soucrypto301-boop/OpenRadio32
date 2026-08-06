@@ -311,35 +311,64 @@ void drawMarketsCard()
 {
     oled.clearBuffer();
 
+    const MarketAsset& market = getMarket(currentMarket);
+
+    Serial.println("===== OLED =====");
+
+Serial.print("currentMarket = ");
+Serial.println(currentMarket);
+
+Serial.print("symbol = ");
+Serial.println(market.symbol);
+
+Serial.print("price = ");
+Serial.println(market.price, 8);
+
+Serial.print("change = ");
+Serial.println(market.change24h, 4);
+
     oled.setFont(u8g2_font_helvB10_tf);
     char marketTitle[16];
-    snprintf(marketTitle, sizeof(marketTitle), "%s", getMarketSymbol());
+    snprintf(marketTitle, sizeof(marketTitle), "%s", market.symbol.c_str());
     drawCentered(12, marketTitle);
 
     oled.setFont(u8g2_font_helvB14_tf);
 
     char priceText[20];
-    snprintf(priceText, sizeof(priceText), "%.0f USD", getMarketPrice());
-    drawCentered(36, priceText);
+
+if (market.price >= 1000.0f)
+{
+    snprintf(priceText, sizeof(priceText), "%.0f USD", market.price);
+}
+else if (market.price >= 1.0f)
+{
+    snprintf(priceText, sizeof(priceText), "%.2f USD", market.price);
+}
+else
+{
+    snprintf(priceText, sizeof(priceText), "%.4f USD", market.price);
+}
+
+drawCentered(36, priceText);
 
     oled.setFont(u8g2_font_helvB10_tf);
 
     char changeText[20];
 
 
-if (getMarketChangePercent() >= 0)
+if (market.change24h >= 0)
 {
     drawArrowUp(28, 50);
     snprintf(changeText, sizeof(changeText),
-             "+%.2f%%",
-             getMarketChangePercent());
+         "+%.2f%%",
+         market.change24h);
 }
 else
 {
     drawArrowDown(28, 50);
     snprintf(changeText, sizeof(changeText),
-             "%.2f%%",
-             getMarketChangePercent());
+         "%.2f%%",
+         market.change24h);
 }
 
 oled.setFont(u8g2_font_helvB10_tf);
@@ -834,6 +863,8 @@ void loop()
 
     audio.loop();
 
+    handleMarketsUpdate();
+
     if (displayNeedsRefresh &&
     millis() - displayRefreshTimer >= 33)
 {
@@ -996,21 +1027,7 @@ void handleMarkets()
             return;
         }
 
-        switch (currentMarket)
-        {
-            case 0:
-                updateMarkets("bitcoin", "BTC");
-                break;
-
-            case 1:
-                updateMarkets("ethereum", "ETH");
-                break;
-
-            case 2:
-                updateMarkets("solana", "SOL");
-                break;
-        }
-
+        
         drawScreen();
     }
 }
@@ -1055,7 +1072,7 @@ if (!showWeather &&
         currentMarket = 0;
         marketTimer = millis();
 
-        updateMarkets("bitcoin", "BTC");
+        refreshMarkets();
 
         showMarkets = true;
     }
@@ -1081,7 +1098,7 @@ if (showWeather &&
         currentMarket = 0;
         marketTimer = millis();
 
-        updateMarkets("bitcoin", "BTC");
+        refreshMarkets();
 
         showMarkets = true;
     }
