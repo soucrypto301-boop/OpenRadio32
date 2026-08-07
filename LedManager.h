@@ -46,6 +46,10 @@ public:
     void white();
 
     void setMode(LedMode mode);
+    
+    void setBrightness(uint8_t value);
+
+    void setSpeed(uint8_t value);
 
 private:
     uint8_t _pin;
@@ -56,6 +60,12 @@ private:
     uint8_t brightness;
     bool increasing;
     unsigned long lastBreathUpdate;
+
+    uint8_t userBrightness;
+
+    uint8_t speed;
+
+    uint8_t vuSensitivity;
 
     uint8_t currentR;
     uint8_t currentG;

@@ -8,10 +8,20 @@ LedManager::LedManager(uint8_t pin, uint16_t leds)
 {
     {
     brightness = 255;
-    increasing = false;
-    lastBreathUpdate = 0;
-    currentState = LED_OFF;
-    currentMode = MODE_BREATH;
+
+userBrightness = 255;
+
+speed = 50;
+
+vuSensitivity = 50;
+
+increasing = false;
+
+lastBreathUpdate = 0;
+
+currentState = LED_OFF;
+
+currentMode = MODE_OFF;
 }
 }
 
@@ -114,28 +124,71 @@ void LedManager::white()
 
 void LedManager::update()
 {
-    if (currentState != LED_PLAYING)
-        return;
+    switch (currentMode)
+    {
+        case MODE_OFF:
+        {
+            return;
+        }
 
-    const float period = 6000.0f;     // 6 segundos
-    const uint8_t minBrightness = 180;
-    const uint8_t maxBrightness = 255;
+        case MODE_FIXED:
+        {
+            strip.setBrightness(userBrightness);
+            strip.show();
+            return;
+        }
 
-    float angle = (2.0f * PI * (millis() % (uint32_t)period)) / period;
+        case MODE_BREATH:
+        {
+            unsigned long now = millis();
 
-    float wave = (sin(angle) + 1.0f) * 0.5f;
+            uint16_t interval =
+                map(speed, 0, 100, 40, 5);
 
-    brightness = minBrightness +
-                 wave * (maxBrightness - minBrightness);
+            if (now - lastBreathUpdate < interval)
+                return;
 
-    strip.setBrightness(brightness);
+            lastBreathUpdate = now;
 
-for (int i = 0; i < strip.numPixels(); i++)
-{
-    strip.setPixelColor(i, strip.Color(currentR, currentG, currentB));
-}
+            if (increasing)
+            {
+                if (brightness < userBrightness)
+                    brightness++;
+                else
+                    increasing = false;
+            }
+            else
+            {
+                if (brightness > 0)
+                    brightness--;
+                else
+                    increasing = true;
+            }
 
-strip.show();
+            strip.setBrightness(brightness);
+
+            for (int i = 0; i < strip.numPixels(); i++)
+            {
+                strip.setPixelColor(
+                    i,
+                    strip.Color(
+                        currentR,
+                        currentG,
+                        currentB
+                    )
+                );
+            }
+
+            strip.show();
+
+            return;
+        }
+
+        case MODE_VU:
+        {
+            return;
+        }
+    }
 }
 
 void LedManager::setVU(uint8_t level)
@@ -153,4 +206,51 @@ void LedManager::setVU(uint8_t level)
 void LedManager::setMode(LedMode mode)
 {
     currentMode = mode;
+
+    switch (currentMode)
+    {
+        case MODE_OFF:
+
+            off();
+
+            break;
+
+        case MODE_FIXED:
+
+            strip.setBrightness(userBrightness);
+
+            strip.show();
+
+            break;
+
+        case MODE_BREATH:
+
+            brightness = userBrightness;
+
+            lastBreathUpdate = millis();
+
+            break;
+
+        case MODE_VU:
+
+            strip.setBrightness(userBrightness);
+
+            strip.show();
+
+            break;
+    }
+}
+
+void LedManager::setBrightness(uint8_t value)
+{
+    userBrightness = value;
+
+    strip.setBrightness(userBrightness);
+
+    strip.show();
+}
+
+void LedManager::setSpeed(uint8_t value)
+{
+    speed = value;
 }

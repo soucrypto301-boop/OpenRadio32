@@ -6,6 +6,7 @@
 #include <Preferences.h>
 #include "Weather.h"
 #include "Markets.h"
+#include "LedManager.h"
 
 
 extern String stationName;
@@ -19,6 +20,8 @@ extern volatile bool stationChangeRequested;
 
 extern Audio audio;
 extern Preferences prefs;
+
+extern LedManager ledManager;
 
 // ---------- OLED Display ----------
 
@@ -298,6 +301,8 @@ server.on("/api/settings/markets", HTTP_GET,
 
     request->send(200, "application/json", json);
 });
+
+
 
 // ==========================================================
 // Markets Settings API (POST)
@@ -623,6 +628,87 @@ server.on("/api/weather/settings", HTTP_GET,
 
         request->send(200, "text/plain", "OK");
     });
+
+// ==========================================================
+// Lighting Settings API (GET)
+// ==========================================================
+
+server.on("/api/settings/lighting", HTTP_GET,
+[](AsyncWebServerRequest *request)
+{
+    String json = "{";
+
+    json += "\"mode\":" +
+            String(prefs.getUInt("ledMode", 0)) + ",";
+
+    json += "\"brightness\":" +
+            String(prefs.getUInt("ledBrightness", 75)) + ",";
+
+    json += "\"speed\":" +
+            String(prefs.getUInt("ledSpeed", 50));
+
+    json += "}";
+
+    request->send(200, "application/json", json);
+});
+
+// ==========================================================
+// Lighting Settings API (POST)
+// ==========================================================
+
+server.on("/api/settings/lighting", HTTP_POST,
+[](AsyncWebServerRequest *request)
+{
+    uint8_t mode =
+        prefs.getUInt("ledMode", 0);
+
+    uint8_t brightness =
+        prefs.getUInt("ledBrightness", 75);
+
+    uint8_t speed =
+        prefs.getUInt("ledSpeed", 50);
+
+    if (request->hasParam("mode", true))
+    {
+        mode =
+            request->getParam("mode", true)->value().toInt();
+
+        prefs.putUInt("ledMode", mode);
+    }
+
+    if (request->hasParam("brightness", true))
+    {
+        brightness =
+            request->getParam("brightness", true)->value().toInt();
+
+        prefs.putUInt("ledBrightness", brightness);
+    }
+
+    if (request->hasParam("speed", true))
+    {
+        speed =
+            request->getParam("speed", true)->value().toInt();
+
+        prefs.putUInt("ledSpeed", speed);
+    }
+
+    ledManager.setMode(
+        static_cast<LedMode>(mode)
+    );
+
+    ledManager.setBrightness(
+        brightness
+    );
+
+    ledManager.setSpeed(
+        speed
+    );
+
+    Serial.println("[Lighting] Settings Applied");
+
+    request->send(200, "text/plain", "OK");
+});
+
 }
 
 void WebManager::loop()

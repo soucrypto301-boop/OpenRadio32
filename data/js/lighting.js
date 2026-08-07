@@ -1,204 +1,392 @@
 /* ==========================================================
    OpenRadio32 Control Center
-   lighting.js
-   Build 0.3
+   Lighting Module
+   Version 2.0
 ========================================================== */
 
-export function initLightingPage() {
+"use strict";
 
-        initialiseControls();
+/* ==========================================================
+   DOM
+========================================================== */
 
-}
+let lightingStatus;
 
-/* ----------------------------------------------------------
-   Initialise
----------------------------------------------------------- */
+let lightingMode;
 
-function initialiseControls() {
+let brightness;
 
-    const mode = document.getElementById("lightingMode");
+let brightnessValue;
 
-    const brightness = document.getElementById("brightness");
+let dynamicCard;
 
-    const brightnessValue =
+let dynamicTitle;
+
+let dynamicLabel;
+
+let dynamicSlider;
+
+let dynamicValue;
+
+let dynamicMin;
+
+let dynamicMax;
+
+let saveButton;
+
+let testButton;
+
+let lastUpdate;
+
+/* ==========================================================
+   Runtime Data
+========================================================== */
+
+let lightingSettings =
+{
+    mode: 0,
+
+    brightness: 75,
+
+    speed: 50
+};
+
+/* ==========================================================
+   Initialization
+========================================================== */
+
+export async function initLightingPage()
+{
+    console.log("Lighting initialized");
+
+    lightingStatus =
+        document.getElementById("lightingStatus");
+
+    lightingMode =
+        document.getElementById("lightingMode");
+
+    brightness =
+        document.getElementById("brightness");
+
+    brightnessValue =
         document.getElementById("brightnessValue");
 
-    const dynamicTitle =
+    dynamicCard =
+        document.getElementById("dynamicLightingCard");
+
+    dynamicTitle =
         document.getElementById("dynamicTitle");
 
-    const dynamicLabel =
+    dynamicLabel =
         document.getElementById("dynamicLabel");
 
-    const dynamicMin =
-        document.getElementById("dynamicMin");
-
-    const dynamicMax =
-        document.getElementById("dynamicMax");
-
-    const dynamicSlider =
+    dynamicSlider =
         document.getElementById("dynamicSlider");
 
-    const dynamicValue =
+    dynamicValue =
         document.getElementById("dynamicValue");
 
-    const lightingControls =
-    document.getElementById("lightingControls");    
+    dynamicMin =
+        document.getElementById("dynamicMin");
 
-    /* ---------- Brightness ---------- */
+    dynamicMax =
+        document.getElementById("dynamicMax");
 
-    brightness.addEventListener("input", () => {
+    saveButton =
+        document.getElementById("saveLighting");
 
-        brightnessValue.textContent =
-            brightness.value + "%";
+    testButton =
+        document.getElementById("testLighting");
 
-    });
+    lastUpdate =
+        document.getElementById("lightingLastUpdate");
 
-    // Valor inicial
-    brightnessValue.textContent =
-        brightness.value + "%";
+    initControls();
 
-    /* ---------- Dynamic Slider ---------- */
-
-    dynamicSlider.addEventListener("input", () => {
-
-        dynamicValue.textContent =
-            dynamicSlider.value + "%";
-
-    });
-
-    // Valor inicial
-    dynamicValue.textContent =
-        dynamicSlider.value + "%";
-
-    /* ---------- Mode ---------- */
-
-    mode.addEventListener("change", () => {
-
-        updateMode(
-
-            mode.value,
-
-            dynamicTitle,
-
-            dynamicLabel,
-
-            dynamicMin,
-
-            dynamicMax,
-            
-            lightingControls
-
-            
-);
-
-    });
-
-    // Estado inicial
-    updateMode(
-
-    mode.value,
-
-    dynamicTitle,
-
-    dynamicLabel,
-
-    dynamicMin,
-
-    dynamicMax,
-
-    lightingControls
-
-    
-
-   
-);
-
+    await loadSettings();
 }
 
-/* ----------------------------------------------------------
+/* ==========================================================
+   Controls
+========================================================== */
+
+function initControls()
+{
+    lightingMode.addEventListener(
+        "change",
+        () =>
+        {
+            lightingSettings.mode =
+                Number(lightingMode.value);
+
+            updateMode();
+        }
+    );
+
+    brightness.addEventListener(
+        "input",
+        () =>
+        {
+            lightingSettings.brightness =
+                Number(brightness.value);
+
+            brightnessValue.textContent =
+                brightness.value + "%";
+        }
+    );
+
+    dynamicSlider.addEventListener(
+        "input",
+        () =>
+        {
+            lightingSettings.speed =
+                Number(dynamicSlider.value);
+
+            dynamicValue.textContent =
+                dynamicSlider.value + "%";
+        }
+    );
+
+    saveButton.addEventListener(
+        "click",
+        async () =>
+        {
+            console.log("SAVE CLICK");
+
+            await saveSettings();
+        }
+    );
+
+    testButton.addEventListener(
+        "click",
+        () =>
+        {
+            console.log("TEST CLICK");
+        }
+    );
+}
+
+/* ==========================================================
    Update Mode
----------------------------------------------------------- */
+========================================================== */
 
-function updateMode(
+function updateMode()
+{
+    switch (lightingSettings.mode)
+    {
+        case 0:
 
-    mode,
-
-    title,
-
-    label,
-
-    min,
-
-    max,
-
-    controls
-    
-){
-
-    switch(mode){
-
-        case "off":
-
-            title.textContent = "⚫ Lighting OFF";
-
-            label.textContent = "Lighting Disabled";
-
-            min.textContent = "";
-
-            max.textContent = "";
-
-            controls.style.display = "none";
-            
-            break;
-
-        case "breathing":
-
-            title.textContent = "🌬 Valve Breathing";
-
-            label.textContent = "Breathing Speed";
-
-            min.textContent = "Slow";
-
-            max.textContent = "Fast";
-
-            controls.style.display = "contents";
+            dynamicCard.style.display = "none";
 
             break;
 
-        case "vu":
+        case 1:
 
-            title.textContent = "📊 VU Meter";
+            dynamicCard.style.display = "block";
 
-            label.textContent = "VU Sensitivity";
+            dynamicTitle.textContent =
+                "🌬 Valve Breathing";
 
-            min.textContent = "Low";
+            dynamicLabel.textContent =
+                "Breathing Speed";
 
-            max.textContent = "High";
+            dynamicMin.textContent =
+                "Slow";
 
-            controls.style.display = "contents";
+            dynamicMax.textContent =
+                "Fast";
 
             break;
 
+        case 2:
+
+            dynamicCard.style.display = "block";
+
+            dynamicTitle.textContent =
+                "📊 VU Meter";
+
+            dynamicLabel.textContent =
+                "VU Sensitivity";
+
+            dynamicMin.textContent =
+                "Low";
+
+            dynamicMax.textContent =
+                "High";
+
+            break;
     }
 
+    lightingMode.value =
+        lightingSettings.mode;
+
+    brightness.value =
+        lightingSettings.brightness;
+
+    brightnessValue.textContent =
+        lightingSettings.brightness + "%";
+
+    dynamicSlider.value =
+        lightingSettings.speed;
+
+    dynamicValue.textContent =
+        lightingSettings.speed + "%";
 }
 
-/* ----------------------------------------------------------
-   Buttons
----------------------------------------------------------- */
+/* ==========================================================
+   Load Settings
+========================================================== */
 
-document
-    .getElementById("saveLighting")
-    ?.addEventListener("click", () => {
+async function loadSettings()
+{
+    try
+    {
+        const response =
+            await fetch("/api/settings/lighting");
 
-        console.log("Lighting settings saved.");
+        if (!response.ok)
+            throw new Error("Unable to load settings");
 
-    });
+        lightingSettings =
+            await response.json();
 
-document
-    .getElementById("testLighting")
-    ?.addEventListener("click", () => {
+        console.log("Lighting Settings");
 
-        console.log("Lighting test.");
+        console.table(lightingSettings);
 
-    });
+        updateMode();
+
+        if (lightingStatus)
+        {
+            lightingStatus.textContent =
+                "READY";
+
+            lightingStatus.classList.remove(
+                "badge-danger"
+            );
+
+            lightingStatus.classList.add(
+                "badge-success"
+            );
+        }
+
+        if (lastUpdate)
+        {
+            lastUpdate.textContent =
+                new Date().toLocaleTimeString();
+        }
+    }
+    catch(error)
+    {
+        console.error(error);
+
+        if (lightingStatus)
+        {
+            lightingStatus.textContent =
+                "OFFLINE";
+
+            lightingStatus.classList.remove(
+                "badge-success"
+            );
+
+            lightingStatus.classList.add(
+                "badge-danger"
+            );
+        }
+    }
+}
+
+/* ==========================================================
+   Save Settings
+========================================================== */
+
+async function saveSettings()
+{
+    console.log("Saving Lighting Settings");
+
+    console.table(lightingSettings);
+
+    try
+    {
+        const response =
+            await fetch(
+                "/api/settings/lighting",
+                {
+                    method: "POST",
+
+                    headers:
+                    {
+                        "Content-Type":
+                            "application/x-www-form-urlencoded"
+                    },
+
+                    body:
+                        new URLSearchParams(
+                        {
+                            mode:
+                                lightingSettings.mode,
+
+                            brightness:
+                                lightingSettings.brightness,
+
+                            speed:
+                                lightingSettings.speed
+                        })
+                });
+
+        if (!response.ok)
+            throw new Error("Save failed");
+
+        const result =
+            await response.text();
+
+        console.log(result);
+
+        if (lastUpdate)
+        {
+            lastUpdate.textContent =
+                new Date().toLocaleTimeString();
+        }
+
+        if (lightingStatus)
+        {
+            lightingStatus.textContent =
+                "READY";
+
+            lightingStatus.classList.remove(
+                "badge-danger"
+            );
+
+            lightingStatus.classList.add(
+                "badge-success"
+            );
+        }
+    }
+    catch(error)
+    {
+        console.error(error);
+
+        if (lightingStatus)
+        {
+            lightingStatus.textContent =
+                "OFFLINE";
+
+            lightingStatus.classList.remove(
+                "badge-success"
+            );
+
+            lightingStatus.classList.add(
+                "badge-danger"
+            );
+        }
+    }
+}
+
+/* ==========================================================
+   Helpers
+========================================================== */
+
+function getLightingSettings()
+{
+    return lightingSettings;
+}
