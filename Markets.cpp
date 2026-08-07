@@ -23,16 +23,7 @@ bool updateMarket(uint8_t index, const String& coinId)
 {
    markets[index].id = coinId;
 
-   if (coinId == "bitcoin")
-    markets[index].symbol = "BTC";
-   else if (coinId == "ethereum")
-    markets[index].symbol = "ETH";
-   else if (coinId == "solana")
-    markets[index].symbol = "SOL";
-   else
-    markets[index].symbol = coinId;
-
-    Serial.print("Index ");
+Serial.print("Index ");
 Serial.print(index);
 
 Serial.print("  coinId = ");
@@ -239,9 +230,9 @@ bool loadMarketSettings()
     markets[1].id = prefs.getString("market2", "ethereum");
     markets[2].id = prefs.getString("market3", "solana");
 
-    markets[0].name = prefs.getString("market1Name", markets[0].id);
-    markets[1].name = prefs.getString("market2Name", markets[1].id);
-    markets[2].name = prefs.getString("market3Name", markets[2].id);
+    //markets[0].name = prefs.getString("market1Name", markets[0].id);
+    //markets[1].name = prefs.getString("market2Name", markets[1].id);
+    //markets[2].name = prefs.getString("market3Name", markets[2].id);
 
     markets[0].symbol = prefs.getString("market1Symbol", markets[0].id);
     markets[1].symbol = prefs.getString("market2Symbol", markets[1].id);
@@ -298,7 +289,10 @@ void handleMarketsUpdate()
 
     Serial.println("[Markets] Initial Refresh");
 
-    refreshMarkets();
+    for (uint8_t i = 0; i < MAX_MARKETS; i++)
+{
+    updateMarket(i, markets[i].id);
+}
 
     return;
 }

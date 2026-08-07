@@ -271,12 +271,24 @@ server.on("/api/settings/markets", HTTP_GET,
             prefs.getString("market1", "bitcoin") +
             "\",";
 
+    json += "\"asset1Symbol\":\"" +
+            prefs.getString("market1Symbol", "") +
+            "\",";
+
     json += "\"asset2\":\"" +
             prefs.getString("market2", "ethereum") +
             "\",";
 
+    json += "\"asset2Symbol\":\"" +
+            prefs.getString("market2Symbol", "") +
+            "\",";
+
     json += "\"asset3\":\"" +
             prefs.getString("market3", "solana") +
+            "\",";
+
+    json += "\"asset3Symbol\":\"" +
+            prefs.getString("market3Symbol", "") +
             "\",";
 
     json += "\"refreshInterval\":" +
@@ -375,7 +387,10 @@ server.on("/api/settings/markets", HTTP_POST,
 
     // Atualizar imediatamente os Markets
     loadMarketSettings();
-    refreshMarkets();
+
+    updateMarket(0, getMarket(0).id);
+    updateMarket(1, getMarket(1).id);
+    updateMarket(2, getMarket(2).id);
 
     request->send(200, "text/plain", "OK");
 });

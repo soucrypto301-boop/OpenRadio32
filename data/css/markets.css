@@ -79,7 +79,6 @@
         repeat(auto-fit,minmax(240px,1fr));
 
     gap:20px;
-
 }
 
 /* ==========================================================
@@ -101,7 +100,6 @@
     transition:
         transform .20s,
         border-color .20s;
-
 }
 
 .market-card:hover{
@@ -109,7 +107,6 @@
     transform:translateY(-2px);
 
     border-color:var(--accent);
-
 }
 
 .market-icon{
@@ -117,7 +114,6 @@
     font-size:42px;
 
     margin-bottom:12px;
-
 }
 
 .market-name{
@@ -125,7 +121,6 @@
     font-size:20px;
 
     font-weight:600;
-
 }
 
 .market-symbol{
@@ -137,7 +132,6 @@
     font-size:14px;
 
     letter-spacing:1px;
-
 }
 
 .market-price{
@@ -149,7 +143,6 @@
     font-weight:700;
 
     color:var(--text);
-
 }
 
 .market-change{
@@ -157,20 +150,19 @@
     margin-top:10px;
 
     font-weight:600;
-
 }
 
 .market-change.positive{
 
     color:#00d084;
-
 }
 
 .market-change.negative{
 
     color:#ff5252;
+}
 
-}/* ==========================================================
+/* ==========================================================
    SETTINGS
    ========================================================== */
 
@@ -203,8 +195,9 @@
     flex-direction:column;
 
     margin-bottom:18px;
-
 }
+
+
 
 .markets-setting label{
 
@@ -318,7 +311,7 @@
 
 .market-search {
 
-    width: 100%;
+    width:100%;
     
     height: 44px;
     line-height: 44px;

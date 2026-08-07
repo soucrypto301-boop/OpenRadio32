@@ -275,17 +275,27 @@ async function loadSettings()
 
         console.table(settings);
 
-        marketSearch1.value = settings.asset1 || "";
-        marketSearch2.value = settings.asset2 || "";
-        marketSearch3.value = settings.asset3 || "";
+        marketSearch1.value = settings.asset1Symbol || settings.asset1 || "";
+        marketSearch2.value = settings.asset2Symbol || settings.asset2 || "";
+        marketSearch3.value = settings.asset3Symbol || settings.asset3 || "";
 
         marketSearch1.dataset.id = settings.asset1 || "";
         marketSearch2.dataset.id = settings.asset2 || "";
+        marketSearch3.dataset.id = settings.asset3 || "";
+
+        marketSearch1.dataset.symbol = settings.asset1Symbol || "";
+        marketSearch2.dataset.symbol = settings.asset2Symbol || "";
+        marketSearch3.dataset.symbol = settings.asset3Symbol || "";
         
         
-        console.log("DS1 =", marketSearch1.dataset.symbol);
-        console.log("DS2 =", marketSearch2.dataset.symbol);
-        console.log("DS3 =", marketSearch3.dataset.symbol);
+        console.log("ID1 =", marketSearch1.dataset.id,
+            "SYM1 =", marketSearch1.dataset.symbol);
+
+        console.log("ID2 =", marketSearch2.dataset.id,
+            "SYM2 =", marketSearch2.dataset.symbol);
+
+        console.log("ID3 =", marketSearch3.dataset.id,
+            "SYM3 =", marketSearch3.dataset.symbol);
 
         marketData[0].id = settings.asset1 || "";
         marketData[1].id = settings.asset2 || "";
@@ -349,18 +359,7 @@ function updateMarketCards()
                 `▼ ${Math.abs(asset.change).toFixed(2)} %`;
         }
 
-        const icon =
-            document.getElementById(`market${number}Icon`);
-
-        if (asset.icon)
-        {
-            icon.innerHTML =
-                `<img src="${asset.icon}" class="market-card-icon" alt="${asset.symbol}">`;
-        }
-        else
-        {
-            icon.innerHTML = "";
-        }
+        document.getElementById(`market${number}Icon`).innerHTML = "";
     });
 }
 
@@ -430,31 +429,37 @@ function formatSymbol(symbol)
 ========================================================== */
 
 async function saveSettings()
-
-{   console.log("SAVE DS1 =", marketSearch1.dataset.symbol);
-    console.log("SAVE DS2 =", marketSearch2.dataset.symbol);
-    console.log("SAVE DS3 =", marketSearch3.dataset.symbol);
-    
-    const settings =
 {
-    asset1:
-        marketSearch1.dataset.id || "",
+    console.log("SAVE DS1 =", marketSearch1.dataset.id);
+    console.log("SAVE DS2 =", marketSearch2.dataset.id);
+    console.log("SAVE DS3 =", marketSearch3.dataset.id);
 
-    asset2:
-        marketSearch2.dataset.id || "",
+    const settings =
+    {
+        asset1:
+            marketSearch1.dataset.id || "",
 
-    asset3:
-        marketSearch3.dataset.id || "",
+        asset1Symbol:
+            marketSearch1.dataset.symbol || "",
 
-    refreshInterval:
-        refreshIntervalSelect.value
-};
+        asset2:
+            marketSearch2.dataset.id || "",
+
+        asset2Symbol:
+            marketSearch2.dataset.symbol || "",
+
+        asset3:
+            marketSearch3.dataset.id || "",
+
+        asset3Symbol:
+            marketSearch3.dataset.symbol || "",
+
+        refreshInterval: 10
+    };
 
     console.log("Saving Markets Settings");
 
     console.table(settings);
-
-    
 
     try
     {
@@ -474,6 +479,7 @@ async function saveSettings()
                         new URLSearchParams(settings)
                 }
             );
+            
 
         if (!response.ok)
             throw new Error("Save failed");
