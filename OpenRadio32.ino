@@ -875,7 +875,7 @@ void loop()
 {
     webManager.loop();
     
-    //ledManager.update();
+    ledManager.update();
 
     audio.loop();
 

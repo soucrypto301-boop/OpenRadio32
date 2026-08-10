@@ -4,6 +4,9 @@
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 
+#define LED_BAR_PIN   4
+#define LED_BAR_COUNT 8
+
 enum LedState
 {
     LED_OFF,
@@ -62,6 +65,8 @@ private:
     uint16_t _leds;
 
     Adafruit_NeoPixel strip;
+    Adafruit_NeoPixel ledBar;
+
 
     uint8_t brightness;
     bool increasing;

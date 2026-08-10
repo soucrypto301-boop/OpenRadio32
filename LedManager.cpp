@@ -4,34 +4,39 @@
 LedManager::LedManager(uint8_t pin, uint16_t leds)
     : _pin(pin),
       _leds(leds),
-      strip(leds, pin, NEO_GRB + NEO_KHZ800)
+      strip(leds, pin, NEO_GRB + NEO_KHZ800),
+      ledBar(LED_BAR_COUNT, LED_BAR_PIN, NEO_GRB + NEO_KHZ800)
 {
-    {
     brightness = 255;
 
-userBrightness = 255;
+    userBrightness = 255;
 
-speed = 50;
+    speed = 50;
 
-vuSensitivity = 50;
+    vuSensitivity = 50;
 
-ledBarEnabled = false;
+    ledBarEnabled = false;
 
-increasing = false;
+    increasing = false;
 
-lastBreathUpdate = 0;
+    lastBreathUpdate = 0;
 
-currentState = LED_OFF;
+    currentState = LED_OFF;
 
-currentMode = MODE_OFF;
-}
+    currentMode = MODE_OFF;
 }
 
 void LedManager::begin()
 {
+    // RGB da placa - GPIO 48
     strip.begin();
     strip.clear();
     strip.show();
+
+    // LED Bar - GPIO 4
+    ledBar.begin();
+    ledBar.clear();
+    ledBar.show();
 }
 
 void LedManager::setState(LedState state)
@@ -113,10 +118,14 @@ void LedManager::setState(LedState state)
 
 void LedManager::off()
 {
+    // RGB da placa - GPIO 48
     strip.clear();
     strip.show();
-}
 
+    // LED Bar - GPIO 4
+    ledBar.clear();
+    ledBar.show();
+}
 void LedManager::setColor(uint8_t r, uint8_t g, uint8_t b)
 {
     currentR = r;
@@ -249,11 +258,15 @@ void LedManager::setVU(uint8_t level)
         sensitiveLevel = 255;
 
     // --------------------------------------------------
-    // Aplicar brilho máximo definido pelo utilizador
+    // Aplicar brilho definido pelo utilizador
     // --------------------------------------------------
 
     uint16_t vuBrightness =
         (sensitiveLevel * userBrightness) / 255;
+
+    // ==================================================
+    // RGB DA PLACA - GPIO 48
+    // ==================================================
 
     strip.setBrightness(
         (uint8_t)vuBrightness
@@ -272,6 +285,31 @@ void LedManager::setVU(uint8_t level)
     }
 
     strip.show();
+
+    // ==================================================
+    // LED BAR - GPIO 4
+    // ==================================================
+
+    if (ledBarEnabled)
+    {
+        ledBar.setBrightness(
+            (uint8_t)vuBrightness
+        );
+
+        for (int i = 0; i < ledBar.numPixels(); i++)
+        {
+            ledBar.setPixelColor(
+                i,
+                ledBar.Color(
+                    currentR,
+                    currentG,
+                    currentB
+                )
+            );
+        }
+
+        ledBar.show();
+    }
 }
 
 void LedManager::setMode(LedMode mode)
