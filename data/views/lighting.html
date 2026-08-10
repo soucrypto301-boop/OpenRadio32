@@ -15,30 +15,72 @@
     <!-- Grid -->
 <div class="lighting-grid">
 
-    <!-- Mode -->
-    <div class="panel lighting-card">
+    <!-- Lighting Profile -->
+<div class="panel lighting-card">
 
-        <h3>💡 Mode</h3>
+    <h3>💡 Lighting Profile</h3>
 
-        <label for="lightingMode">Lighting Mode</label>
+    <div class="lighting-profile-buttons">
 
-        <select id="lightingMode">
+        <button
+            type="button"
+            id="profileStatus"
+            class="lighting-profile-button"
+            aria-pressed="false">
 
-            <option value="0">
-              OFF
-            </option>
+            📻 Radio Status
 
-            <option value="1">
-                  Valve Breathing
-            </option>
+        </button>
 
-            <option value="2">
-                  VU Meter
-            </option>
+        <button
+            type="button"
+            id="profileBreathing"
+            class="lighting-profile-button"
+            aria-pressed="false">
 
-            </select>
+            🌬 Valve Breathing
+
+        </button>
+
+        <button
+            type="button"
+            id="profileVU"
+            class="lighting-profile-button"
+            aria-pressed="false">
+
+            📊 VU Meter
+
+        </button>
 
     </div>
+    
+    <div
+    id="lightingProfileStatus"
+    class="lighting-profile-status">
+
+    ● Lighting OFF
+
+</div>
+
+</div>
+
+
+<!-- LED Bar -->
+<div class="panel lighting-card">
+
+    <h3>💡 LED Bar</h3>
+
+    <button
+        type="button"
+        id="ledBarToggle"
+        class="lighting-profile-button"
+        aria-pressed="false">
+
+        LED Bar OFF
+
+    </button>
+
+</div>
 
     <!-- Lighting Controls -->
     <div id="lightingControls">

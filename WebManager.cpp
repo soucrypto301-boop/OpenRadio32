@@ -561,7 +561,7 @@ server.on("/api/weather/settings", HTTP_GET,
 });
 
 
-     // ==========================================================
+    // ==========================================================
     // Stations API
     // ==========================================================
 
@@ -645,11 +645,18 @@ server.on("/api/settings/lighting", HTTP_GET,
             String(prefs.getUInt("ledBrightness", 75)) + ",";
 
     json += "\"speed\":" +
-            String(prefs.getUInt("ledSpeed", 50));
+            String(prefs.getUInt("ledSpeed", 50)) + ",";
+
+    json += "\"ledBar\":" +
+            String(prefs.getUInt("ledBar", 0));
 
     json += "}";
 
-    request->send(200, "application/json", json);
+    request->send(
+        200,
+        "application/json",
+        json
+    );
 });
 
 // ==========================================================
@@ -668,45 +675,120 @@ server.on("/api/settings/lighting", HTTP_POST,
     uint8_t speed =
         prefs.getUInt("ledSpeed", 50);
 
+    uint8_t ledBar =
+        prefs.getUInt("ledBar", 0);
+
+
+    // ------------------------------------------------------
+    // Mode
+    // ------------------------------------------------------
+
     if (request->hasParam("mode", true))
     {
         mode =
             request->getParam("mode", true)->value().toInt();
 
-        prefs.putUInt("ledMode", mode);
+        prefs.putUInt(
+            "ledMode",
+            mode
+        );
     }
+
+
+    // ------------------------------------------------------
+    // Brightness
+    // ------------------------------------------------------
 
     if (request->hasParam("brightness", true))
     {
         brightness =
             request->getParam("brightness", true)->value().toInt();
 
-        prefs.putUInt("ledBrightness", brightness);
+        prefs.putUInt(
+            "ledBrightness",
+            brightness
+        );
     }
+
+
+    // ------------------------------------------------------
+    // Speed / VU Sensitivity
+    // ------------------------------------------------------
 
     if (request->hasParam("speed", true))
     {
         speed =
             request->getParam("speed", true)->value().toInt();
 
-        prefs.putUInt("ledSpeed", speed);
+        prefs.putUInt(
+            "ledSpeed",
+            speed
+        );
     }
+
+
+    // ------------------------------------------------------
+    // LED Bar
+    // ------------------------------------------------------
+
+    if (request->hasParam("ledBar", true))
+    {
+        ledBar =
+            request->getParam("ledBar", true)->value().toInt();
+
+        prefs.putUInt(
+            "ledBar",
+            ledBar
+        );
+    }
+
+
+    // ------------------------------------------------------
+    // Apply to LedManager
+    // ------------------------------------------------------
 
     ledManager.setMode(
         static_cast<LedMode>(mode)
     );
 
-    ledManager.setBrightness(
-        brightness
-    );
+    uint8_t brightness255 =
+    map(brightness, 0, 100, 0, 255);
 
+    ledManager.setBrightness(
+    brightness255
+    );
+    
     ledManager.setSpeed(
         speed
     );
 
-    Serial.println("[Lighting] Settings Applied");
+    ledManager.setLedBarEnabled(
+    ledBar == 1
+    );
 
-    request->send(200, "text/plain", "OK");
+
+    // ------------------------------------------------------
+    // Debug
+    // ------------------------------------------------------
+
+    Serial.println(
+        "[Lighting] Settings Applied"
+    );
+
+    Serial.printf(
+        "[Lighting] Mode: %u | Brightness: %u | Speed: %u | LED Bar: %u\n",
+        mode,
+        brightness,
+        speed,
+        ledBar
+    );
+
+
+    request->send(
+        200,
+        "text/plain",
+        "OK"
+    );
 });
 
 }

@@ -268,3 +268,153 @@
     display: contents;
 
 }
+
+/* ==========================================================
+   LIGHTING PROFILE BUTTONS
+   ========================================================== */
+
+.lighting-profile-buttons
+{
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:12px;
+}
+
+
+/* ---------- Profile Button ---------- */
+
+.lighting-profile-button
+{
+    min-width:150px;
+
+    padding:10px 16px;
+
+    background:var(--panel);
+
+    border:1px solid var(--line);
+
+    border-radius:10px;
+
+    color:var(--text);
+
+    font-size:14px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:
+        background .20s,
+        border-color .20s,
+        color .20s,
+        box-shadow .20s,
+        transform .10s;
+}
+
+
+/* ---------- Hover ---------- */
+
+.lighting-profile-button:hover
+{
+    border-color:var(--accent);
+
+    color:var(--text);
+
+    box-shadow:
+        0 0 0 2px rgba(255,179,0,.10);
+}
+
+
+/* ---------- Active ---------- */
+
+.lighting-profile-button.active
+{
+    background:var(--accent);
+
+    border-color:var(--accent);
+
+    color:#111;
+
+    box-shadow:
+        0 0 10px rgba(255,179,0,.30);
+}
+
+
+/* ---------- Press ---------- */
+
+.lighting-profile-button:active
+{
+    transform:scale(.98);
+}
+
+
+/* ==========================================================
+   LED BAR
+   ========================================================== */
+
+#ledBarToggle
+{
+    min-width:150px;
+}
+
+
+/* ---------- LED Bar ON ---------- */
+
+#ledBarToggle.active
+{
+    background:var(--accent);
+
+    border-color:var(--accent);
+
+    color:#111;
+
+    box-shadow:
+        0 0 10px rgba(255,179,0,.30);
+}
+
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+@media(max-width:600px)
+{
+    .lighting-profile-buttons
+    {
+        flex-direction:column;
+    }
+
+    .lighting-profile-button
+    {
+        width:100%;
+    }
+}
+
+/* ==========================================================
+   LIGHTING PROFILE STATUS
+   ========================================================== */
+
+.lighting-profile-status
+{
+    margin-top: 4px;
+
+    color: var(--muted);
+
+    font-size: 13px;
+
+    font-weight: 600;
+}
+
+
+.lighting-profile-status.off
+{
+    color: var(--muted);
+}
+
+
+.lighting-profile-status.active
+{
+    color: var(--accent);
+}

@@ -15,6 +15,8 @@ speed = 50;
 
 vuSensitivity = 50;
 
+ledBarEnabled = false;
+
 increasing = false;
 
 lastBreathUpdate = 0;
@@ -36,7 +38,46 @@ void LedManager::setState(LedState state)
 {
     currentState = state;
 
-    switch(state)
+    // ------------------------------------------------------
+    // OFF
+    // ------------------------------------------------------
+
+    if (currentMode == MODE_OFF)
+    {
+        off();
+        return;
+    }
+
+
+    // ------------------------------------------------------
+    // BREATHING
+    // ------------------------------------------------------
+
+    if (currentMode == MODE_BREATH)
+    {
+        // O modo Breathing controla o RGB.
+        // O estado do rádio não altera a cor.
+        return;
+    }
+
+
+    // ------------------------------------------------------
+    // VU METER
+    // ------------------------------------------------------
+
+    if (currentMode == MODE_VU)
+    {
+        // O modo VU controla o RGB.
+        // O estado do rádio não altera a cor.
+        return;
+    }
+
+
+    // ------------------------------------------------------
+    // RADIO STATUS
+    // ------------------------------------------------------
+
+    switch (state)
     {
         case LED_OFF:
             off();
@@ -59,10 +100,10 @@ void LedManager::setState(LedState state)
             break;
 
         case LED_PLAYING:
-             brightness = 255;
-             increasing = false;
-             green();
-             break;
+            brightness = 255;
+            increasing = false;
+            green();
+            break;
 
         case LED_ERROR:
             red();
@@ -131,7 +172,7 @@ void LedManager::update()
             return;
         }
 
-        case MODE_FIXED:
+        case MODE_RADIO_STATUS:
         {
             strip.setBrightness(userBrightness);
             strip.show();
@@ -193,11 +234,41 @@ void LedManager::update()
 
 void LedManager::setVU(uint8_t level)
 {
-    strip.setBrightness(level);
+    // Só aceita VU quando o modo VU está ativo
+    if (currentMode != MODE_VU)
+        return;
+
+    // --------------------------------------------------
+    // Aplicar sensibilidade VU
+    // --------------------------------------------------
+
+    uint16_t sensitiveLevel =
+        ((uint16_t)level * vuSensitivity) / 50;
+
+    if (sensitiveLevel > 255)
+        sensitiveLevel = 255;
+
+    // --------------------------------------------------
+    // Aplicar brilho máximo definido pelo utilizador
+    // --------------------------------------------------
+
+    uint16_t vuBrightness =
+        (sensitiveLevel * userBrightness) / 255;
+
+    strip.setBrightness(
+        (uint8_t)vuBrightness
+    );
 
     for (int i = 0; i < strip.numPixels(); i++)
     {
-        strip.setPixelColor(i, strip.Color(currentR, currentG, currentB));
+        strip.setPixelColor(
+            i,
+            strip.Color(
+                currentR,
+                currentG,
+                currentB
+            )
+        );
     }
 
     strip.show();
@@ -209,35 +280,59 @@ void LedManager::setMode(LedMode mode)
 
     switch (currentMode)
     {
-        case MODE_OFF:
+        // --------------------------------------------------
+        // RADIO STATUS
+        // --------------------------------------------------
 
-            off();
+        case MODE_RADIO_STATUS:
+        {
+            // Reaplica imediatamente o estado atual do rádio.
+            setState(currentState);
 
-            break;
+            return;
+        }
 
-        case MODE_FIXED:
 
-            strip.setBrightness(userBrightness);
-
-            strip.show();
-
-            break;
+        // --------------------------------------------------
+        // BREATHING
+        // --------------------------------------------------
 
         case MODE_BREATH:
-
+        {
             brightness = userBrightness;
+
+            increasing = false;
 
             lastBreathUpdate = millis();
 
-            break;
+            return;
+        }
+
+
+        // --------------------------------------------------
+        // VU METER
+        // --------------------------------------------------
 
         case MODE_VU:
-
+        {
             strip.setBrightness(userBrightness);
 
             strip.show();
 
-            break;
+            return;
+        }
+
+
+        // --------------------------------------------------
+        // OFF
+        // --------------------------------------------------
+
+        case MODE_OFF:
+        {
+            off();
+
+            return;
+        }
     }
 }
 
@@ -253,4 +348,19 @@ void LedManager::setBrightness(uint8_t value)
 void LedManager::setSpeed(uint8_t value)
 {
     speed = value;
+    vuSensitivity = value;
+}
+
+// ==========================================================
+// LED Bar
+// ==========================================================
+
+void LedManager::setLedBarEnabled(bool enabled)
+{
+    ledBarEnabled = enabled;
+
+    Serial.printf(
+        "[LED BAR] %s\n",
+        ledBarEnabled ? "ON" : "OFF"
+    );
 }

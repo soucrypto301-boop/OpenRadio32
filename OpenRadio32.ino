@@ -813,6 +813,22 @@ configTzTime(tzInfo, ntpServer);
     
     prefs.begin("radio", false);
 
+    // LED Bar
+    uint8_t ledBar =
+    prefs.getUInt("ledBar", 0);
+
+    ledManager.setLedBarEnabled(
+    ledBar == 1
+    );
+
+    // Lighting Mode
+    uint8_t ledMode =
+    prefs.getUInt("ledMode", 0);
+
+    ledManager.setMode(
+    static_cast<LedMode>(ledMode)
+    );
+
     rotateDisplayCards =
     prefs.getBool("rotateCards", true);
 
@@ -874,7 +890,7 @@ void loop()
     drawScreen();
 }
 
-    /*
+
     static unsigned long lastVU = 0;
 
     if (millis() - lastVU > 20)
@@ -890,7 +906,7 @@ void loop()
 
         ledManager.setVU(level);
     }
-    */
+    
         // Entrar no modo Volume
 
 if (encoder.doublePressed())

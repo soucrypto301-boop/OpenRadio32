@@ -18,10 +18,10 @@ enum LedState
 
 enum LedMode
 {
-    MODE_OFF,
-    MODE_FIXED,
-    MODE_BREATH,
-    MODE_VU
+    MODE_OFF          = 0,
+    MODE_RADIO_STATUS = 1,
+    MODE_BREATH       = 2,
+    MODE_VU           = 3
 };
 
 class LedManager
@@ -35,7 +35,7 @@ public:
 
     void update();
 
-    void setVU(uint8_t level); 
+    void setVU(uint8_t level);
 
     void off();
     void red();
@@ -46,10 +46,16 @@ public:
     void white();
 
     void setMode(LedMode mode);
-    
+
     void setBrightness(uint8_t value);
 
     void setSpeed(uint8_t value);
+
+    // ------------------------------------------------------
+    // LED Bar
+    // ------------------------------------------------------
+
+    void setLedBarEnabled(bool enabled);
 
 private:
     uint8_t _pin;
@@ -74,7 +80,10 @@ private:
     LedMode currentMode;
     LedState currentState;
 
-    void setColor(uint8_t r, uint8_t g, uint8_t b);    
+    // LED Bar state
+    bool ledBarEnabled;
+
+    void setColor(uint8_t r, uint8_t g, uint8_t b);
 };
 
 #endif
