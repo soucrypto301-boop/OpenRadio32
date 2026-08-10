@@ -4,6 +4,8 @@
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 
+extern bool marketsServiceOK;
+
 
 // ==========================================================
 // Markets Cache
@@ -278,33 +280,73 @@ Serial.println("----------------------------------");
 void handleMarketsUpdate()
 {
     // Temporário: 10 minutos
-    constexpr uint32_t REFRESH_MS = 10UL * 60UL * 1000UL;
+    constexpr uint32_t REFRESH_MS =
+        10UL * 60UL * 1000UL;
 
+
+    // ------------------------------------------------------
     // Primeira atualização imediatamente após o arranque
+    // ------------------------------------------------------
+
     if (lastRefresh == 0)
-{
-    lastRefresh = millis();
+    {
+        lastRefresh = millis();
 
-    loadMarketSettings();
+        loadMarketSettings();
 
-    Serial.println("[Markets] Initial Refresh");
+        Serial.println(
+            "[Markets] Initial Refresh"
+        );
 
-    for (uint8_t i = 0; i < MAX_MARKETS; i++)
-{
-    updateMarket(i, markets[i].id);
-}
+        marketsServiceOK = true;
 
-    return;
-}
+        for (uint8_t i = 0; i < MAX_MARKETS; i++)
+        {
+            bool result =
+                updateMarket(
+                    i,
+                    markets[i].id
+                );
 
+            if (!result)
+            {
+                marketsServiceOK = false;
+                break;
+            }
+        }
+
+        return;
+    }
+
+
+    // ------------------------------------------------------
     // Atualizações periódicas
+    // ------------------------------------------------------
+
     if (millis() - lastRefresh >= REFRESH_MS)
     {
         lastRefresh = millis();
 
-        Serial.println("[Markets] Refresh");
+        Serial.println(
+            "[Markets] Refresh"
+        );
 
-        refreshMarkets();
+        marketsServiceOK = true;
+
+        for (uint8_t i = 0; i < MAX_MARKETS; i++)
+        {
+            bool result =
+                updateMarket(
+                    i,
+                    markets[i].id
+                );
+
+            if (!result)
+            {
+                marketsServiceOK = false;
+                break;
+            }
+        }
     }
 }
 

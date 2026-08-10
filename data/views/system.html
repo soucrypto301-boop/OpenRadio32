@@ -1,177 +1,152 @@
-<h2>System</h2><section class="card">
+<!-- ==========================================================
+     SYSTEM
+     ========================================================== -->
 
-    <div class="card-header">
+<!-- Device -->
 
-        <h3>Device</h3>
 
+
+<div class="card-body card-body-column">
+
+    <div class="info-row">
+        <span>Board</span>
+        <strong id="systemBoard">—</strong>
     </div>
 
-    <div class="card-body card-body-column">
-
-        <div class="info-row">
-            <span>Board</span>
-            <strong>ESP32-S3 N16R8</strong>
-        </div>
-
-        <div class="info-row">
-            <span>Firmware</span>
-            <strong>v0.3.0</strong>
-        </div>
-
-        <div class="info-row">
-            <span>Build</span>
-            <strong>Developer Preview</strong>
-        </div>
-
-        <div class="info-row">
-            <span>Uptime</span>
-            <strong>12d 08h 32m</strong>
-        </div>
-
-        <div class="info-row">
-            <span>CPU</span>
-            <strong>240 MHz</strong>
-        </div>
-
-        <div class="info-row">
-            <span>RAM</span>
-            <strong>312 KB / 512 KB</strong>
-        </div>
-
+    <div class="info-row">
+        <span>Firmware</span>
+        <strong id="systemFirmware">—</strong>
     </div>
 
-</section>
-
-<section class="card">
-
-    <div class="card-header">
-
-        <h3>Network</h3>
-
+    <div class="info-row">
+        <span>Build</span>
+        <strong id="systemBuild">—</strong>
     </div>
 
-    <div class="card-body card-body-column">
-
-        <div class="info-row">
-            <span>Wi-Fi</span>
-            <strong>Connected</strong>
-        </div>
-
-        <div class="info-row">
-            <span>SSID</span>
-            <strong>OpenRadio32</strong>
-        </div>
-
-        <div class="info-row">
-            <span>IP Address</span>
-            <strong>192.168.1.120</strong>
-        </div>
-
-        <div class="info-row">
-            <span>Signal</span>
-            <strong>-54 dBm</strong>
-        </div>
-
-        <div class="info-row">
-            <span>MAC Address</span>
-            <strong>00:11:22:33:44:55</strong>
-        </div>
-
+    <div class="info-row">
+        <span>Uptime</span>
+        <strong id="systemUptime">—</strong>
     </div>
 
-</section>
-
-<section class="card">
-
-    <div class="card-header">
-        <h3>Storage</h3>
+    <div class="info-row">
+        <span>CPU</span>
+        <strong id="systemCPU">—</strong>
     </div>
 
-    <div class="card-body card-body-column">
-
-        <div class="info-row">
-            <span>Flash Size</span>
-            <strong>16 MB</strong>
-        </div>
-
-        <div class="info-row">
-            <span>LittleFS Used</span>
-            <strong>2.3 MB</strong>
-        </div>
-
-        <div class="info-row">
-            <span>LittleFS Free</span>
-            <strong>13.7 MB</strong>
-        </div>
-
-        <div class="info-row">
-            <span>Preferences</span>
-            <strong>OK</strong>
-        </div>
-
+    <div class="info-row">
+        <span>RAM</span>
+        <strong id="systemRAM">—</strong>
     </div>
 
-</section>
+</div>
 
-<section class="card">
 
-    <div class="card-header">
-        <h3>Services</h3>
+<!-- Network -->
+
+<div class="card-header">
+
+    <h3>Network</h3>
+
+</div>
+
+<div class="card-body card-body-column">
+
+    <div class="info-row">
+        <span>Wi-Fi</span>
+        <strong id="systemWifi">—</strong>
     </div>
 
-    <div class="card-body card-body-column">
-
-        <div class="info-row">
-            <span>Web Server</span>
-            <strong>Running</strong>
-        </div>
-
-        <div class="info-row">
-            <span>Radio</span>
-            <strong>Running</strong>
-        </div>
-
-        <div class="info-row">
-            <span>Weather</span>
-            <strong>Running</strong>
-        </div>
-
-        <div class="info-row">
-            <span>Markets</span>
-            <strong>Running</strong>
-        </div>
-
-        <div class="info-row">
-            <span>NTP</span>
-            <strong>Synchronized</strong>
-        </div>
-
+    <div class="info-row">
+        <span>SSID</span>
+        <strong id="systemSSID">—</strong>
     </div>
 
-</section>
-
-<section class="card">
-
-    <div class="card-header">
-
-        <h3>Actions</h3>
-
+    <div class="info-row">
+        <span>IP Address</span>
+        <strong id="systemIP">—</strong>
     </div>
 
-    <div class="card-body card-body-column">
-
-        <button class="system-action-btn">
-            Restart Radio
-        </button>
-
-        <button class="system-action-btn">
-            Restart ESP32
-        </button>
-
-        <button class="system-action-btn danger">
-            Factory Reset
-        </button>
-
+    <div class="info-row">
+        <span>Signal</span>
+        <strong id="systemSignal">—</strong>
     </div>
 
-</section>
+    <div class="info-row">
+        <span>MAC Address</span>
+        <strong id="systemMAC">—</strong>
+    </div>
+
+</div>
+
+
+<!-- Storage -->
+
+<div class="card-header">
+
+    <h3>Storage</h3>
+
+</div>
+
+<div class="card-body card-body-column">
+
+    <div class="info-row">
+        <span>Flash Size</span>
+        <strong id="systemFlash">—</strong>
+    </div>
+
+    <div class="info-row">
+        <span>LittleFS Used</span>
+        <strong id="systemLittleFSUsed">—</strong>
+    </div>
+
+    <div class="info-row">
+        <span>LittleFS Free</span>
+        <strong id="systemLittleFSFree">—</strong>
+    </div>
+
+    <div class="info-row">
+        <span>Preferences</span>
+        <strong id="systemPreferences">—</strong>
+    </div>
+
+</div>
+
+
+<!-- Services -->
+
+<div class="card-header">
+
+    <h3>Services</h3>
+
+</div>
+
+<div class="card-body card-body-column">
+
+    <div class="info-row">
+        <span>Web Server</span>
+        <strong id="systemWebServer">—</strong>
+    </div>
+
+    <div class="info-row">
+        <span>Radio</span>
+        <strong id="systemRadio">—</strong>
+    </div>
+
+    <div class="info-row">
+        <span>Weather</span>
+        <strong id="systemWeather">—</strong>
+    </div>
+
+    <div class="info-row">
+        <span>Markets</span>
+        <strong id="systemMarkets">—</strong>
+    </div>
+
+    <div class="info-row">
+        <span>NTP</span>
+        <strong id="systemNTP">—</strong>
+    </div>
+
+</div>
+
+

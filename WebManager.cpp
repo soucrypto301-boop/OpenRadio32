@@ -9,6 +9,7 @@
 #include "LedManager.h"
 
 
+
 extern String stationName;
 extern String artist;
 extern String song;
@@ -40,6 +41,11 @@ extern bool showWeather;
 extern bool showMarkets;
 
 extern unsigned long radioTimer;
+
+extern bool weatherServiceOK;
+extern bool marketsServiceOK;
+extern bool radioServiceOK;
+extern bool ntpServiceOK;
 
 void drawScreen();
 
@@ -788,6 +794,120 @@ server.on("/api/settings/lighting", HTTP_POST,
         200,
         "text/plain",
         "OK"
+    );
+});
+
+// ==========================================================
+// System API (GET)
+// ==========================================================
+
+server.on("/api/system", HTTP_GET,
+[](AsyncWebServerRequest *request)
+{
+    String json = "{";
+
+    // ------------------------------------------------------
+    // Device
+    // ------------------------------------------------------
+
+    json += "\"board\":\"ESP32-S3 N16R8\",";
+    json += "\"firmware\":\"v0.3.0\",";
+    json += "\"build\":\"Developer Preview\",";
+
+    json += "\"uptime\":" +
+            String(millis()) + ",";
+
+    json += "\"cpu\":" +
+            String(getCpuFrequencyMhz()) + ",";
+
+    json += "\"ramFree\":" +
+            String(ESP.getFreeHeap()) + ",";
+
+    // ------------------------------------------------------
+    // Network
+    // ------------------------------------------------------
+
+    json += "\"wifi\":\"" +
+            String(WiFi.status() == WL_CONNECTED ? "Connected" : "Disconnected") +
+            "\",";
+
+    json += "\"ssid\":\"" +
+            WiFi.SSID() +
+            "\",";
+
+    json += "\"ip\":\"" +
+            WiFi.localIP().toString() +
+            "\",";
+
+    json += "\"signal\":" +
+            String(WiFi.RSSI()) + ",";
+
+    json += "\"mac\":\"" +
+            WiFi.macAddress() +
+            "\",";
+
+    // ------------------------------------------------------
+    // Storage
+    // ------------------------------------------------------
+
+    json += "\"flashSize\":" +
+            String(ESP.getFlashChipSize()) + ",";
+
+    json += "\"littlefsUsed\":" +
+            String(LittleFS.usedBytes()) + ",";
+
+    json += "\"littlefsFree\":" +
+            String(
+                LittleFS.totalBytes() -
+                LittleFS.usedBytes()
+            ) + ",";
+
+    // ------------------------------------------------------
+    // Preferences
+    // ------------------------------------------------------
+
+    json += "\"preferences\":\"OK\",";
+
+    // ------------------------------------------------------
+    // Services
+    // ------------------------------------------------------
+
+    json += "\"webServer\":\"Running\",";
+    json += "\"radio\":\"" +
+        String(
+            radioServiceOK
+                ? "Running"
+                : "Error"
+        ) +
+        "\",";
+    json += "\"weather\":\"" +
+        String(
+            weatherServiceOK
+                ? "Running"
+                : "Error"
+        ) +
+        "\",";
+    json += "\"markets\":\"" +
+        String(
+            marketsServiceOK
+                ? "Running"
+                : "Error"
+        ) +
+        "\",";
+    json += "\"ntp\":\"" +
+        String(
+            ntpServiceOK
+                ? "Synchronized"
+                : "Error"
+        ) +
+        "\"";
+
+    json += "}";
+
+    request->send(
+        200,
+        "application/json",
+        json
     );
 });
 

@@ -2,100 +2,174 @@
    OpenRadio32 Control Center
    Build 0.3 - Stable Base
    sidebar.css
-   ========================================================== */
+========================================================== */
 
-.side{
 
-    background:#25272B;
+/* ==========================================================
+   NAVIGATION
+========================================================== */
 
-    border-right:1px solid #34363A;
+.side {
 
-    display:flex;
-    flex-direction:column;
+    display: flex;
+    align-items: center;
 
-    padding:20px 0;
+    gap: 4px;
 
-    box-sizing:border-box;
+    margin: 0;
+
+    padding: 0 24px;
+
+    width: 100%;
+
+    background: #25272B;
+
+    border-top: 1px solid #34363A;
+
+    box-sizing: border-box;
 }
 
-/* ---------- MENU ---------- */
 
-.side a{
+/* ==========================================================
+   MENU LINKS
+========================================================== */
 
-    display:flex;
-    align-items:center;
+.side a {
 
-    height:48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-    padding:0 24px;
+    min-height: 44px;
 
-    text-decoration:none;
+    padding: 0 18px;
 
-    color:#B6BAC3;
+    text-decoration: none;
 
-    font-size:15px;
-    font-weight:500;
+    color: #B6BAC3;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    border-bottom: 3px solid transparent;
+
+    box-sizing: border-box;
+
+    user-select: none;
 
     transition:
         background .20s,
         color .20s,
-        border-left .20s;
-
-    border-left:4px solid transparent;
-
-    box-sizing:border-box;
-
-    user-select:none;
+        border-bottom-color .20s;
 }
 
-/* ---------- HOVER ---------- */
 
-.side a:hover{
+/* ==========================================================
+   HOVER
+========================================================== */
 
-    background:#2E3136;
+.side a:hover {
 
-    color:#F5F5F7;
+    background: #2E3136;
 
-    border-left-color:#FFB300;
+    color: #F5F5F7;
+
+    border-bottom-color: #FFB300;
 }
 
-/* ---------- ACTIVE ---------- */
 
-.side a.active{
+/* ==========================================================
+   ACTIVE
+========================================================== */
 
-    background:#2E3136;
+.side a.active {
 
-    color:#FFB300;
+    background: #2E3136;
 
-    border-left-color:#FFB300;
+    color: #FFB300;
 
-    font-weight:600;
+    border-bottom-color: #FFB300;
+
+    font-weight: 600;
 }
 
-/* ---------- FOCUS ---------- */
 
-.side a:focus{
+/* ==========================================================
+   FOCUS
+========================================================== */
 
-    outline:none;
+.side a:focus {
+
+    outline: none;
 }
 
-/* ---------- RESPONSIVE ---------- */
 
-@media (max-width:900px){
+/* ==========================================================
+   MOBILE
+========================================================== */
 
-    .side{
+@media (max-width: 900px) {
 
-        padding:12px 0;
+    .side {
 
+        display: none;
+
+        position: absolute;
+
+        top: 64px;
+        left: 0;
+        right: 0;
+
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 0;
+
+        padding: 8px 0;
+
+        background: #25272B;
+
+        border-top: 1px solid #34363A;
+
+        border-bottom: 1px solid #34363A;
+
+        z-index: 200;
     }
 
-    .side a{
 
-        height:44px;
+    .side.open {
 
-        padding:0 18px;
+        display: flex;
+    }
 
-        font-size:14px;
+
+    .side a {
+
+        justify-content: flex-start;
+
+        min-height: 48px;
+
+        padding: 0 20px;
+
+        border-bottom: 0;
+
+        border-left: 4px solid transparent;
+    }
+
+
+    .side a:hover {
+
+        border-left-color: #FFB300;
+
+        border-bottom-color: transparent;
+    }
+
+
+    .side a.active {
+
+        border-left-color: #FFB300;
+
+        border-bottom-color: transparent;
     }
 
 }

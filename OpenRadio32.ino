@@ -113,6 +113,11 @@ bool weatherCardEnabled = true;
 
 bool marketsCardEnabled = true;
 
+bool weatherServiceOK = false;
+bool marketsServiceOK = false;
+bool radioServiceOK = false;
+bool ntpServiceOK = false;
+
 unsigned long weatherTimer = 0;
 unsigned long metadataTimer = 0;
 unsigned long volumeTimer = 0;
@@ -404,6 +409,8 @@ void drawScreen()
 
     if (getLocalTime(&timeinfo))
     {
+        ntpServiceOK = true;
+
         strftime(hora, sizeof(hora), "%H:%M:%S", &timeinfo);
         
         if (volumePopup)
@@ -642,6 +649,8 @@ void audioInfo(Audio::msg_t m)
     {
     if (strcmp(m.msg, "stream ready") == 0)
     {
+        radioServiceOK = true;
+
         ledManager.setState(LED_PLAYING);
     }
 }
@@ -798,8 +807,12 @@ lastWeatherUpdate = millis();
 
 bool weatherOK = updateWeather();
 
+weatherServiceOK = updateWeather();
+
 Serial.print("Weather: ");
-Serial.println(weatherOK ? "OK" : "FAIL");
+Serial.println(
+    weatherServiceOK ? "OK" : "FAIL"
+);
 
 configTzTime(tzInfo, ntpServer);
 
@@ -992,11 +1005,18 @@ if (stationChangeRequested)
 }
 
     static unsigned long t = 0;
-    if(millis() - t >= 1000)
-    {
-        t = millis();
-        drawScreen();
-    }
+
+if (millis() - t >= 1000)
+{
+    t = millis();
+
+    struct tm timeinfo;
+
+    ntpServiceOK =
+        getLocalTime(&timeinfo);
+
+    drawScreen();
+}
     
     handleStationMode();
 

@@ -10,7 +10,7 @@ import { initWeatherPage } from "./weather.js";
 
 
 import { initMarketsPage } from "./markets.js";
-// import { initSystemPage } from "./system.js";
+import { initSystemPage } from "./system.js";
 // import { initAudioPage } from "./audio.js";
 import { initLightingPage } from "./lighting.js";
 
@@ -85,14 +85,16 @@ function initialiseView(view) {
 
              break;
 
-        // case "system":
-        //     initSystemPage();
-        //     break;
+        case "system":
 
-        // case "audio":
-        //     initAudioPage();
-        //     break;
+             initSystemPage();
 
+             break;
+
+     // case "audio":
+       //     initAudioPage();
+       //     break;
+      
         case "lighting":
               initLightingPage();
               break;
