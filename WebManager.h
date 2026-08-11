@@ -8,6 +8,8 @@ public:
     void begin();
     void loop();
 
+    String getAPName() const;
+
 private:
     AsyncWebServer server{80};
 

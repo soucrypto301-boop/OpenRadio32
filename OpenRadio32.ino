@@ -21,14 +21,12 @@
 #include "Defaults.h"
 #include "PreferenceKeys.h"
 
+#include "WifiManager.h"
+
 //==================================================
 // OpenRadio32 v0.2
 //==================================================
 
-//--------------- WiFi ----------------
-
-const char* ssid = "YOUR_WIFI_SSID";
-const char* password = "";
 
 //--------------- Hora ----------------
 
@@ -517,74 +515,7 @@ ledManager.green();
 
 //==================================================
 
-bool connectWiFi()
-{
-    ledManager.setState(LED_WIFI);
 
-    WiFi.mode(WIFI_STA);
-    WiFi.persistent(false);
-    WiFi.setAutoReconnect(true);
-
-    while (WiFi.status() != WL_CONNECTED)
-    {
-        oled.clearBuffer();
-
-        oled.setFont(u8g2_font_helvB12_tf);
-        drawCentered(20, "OpenRadio32");
-
-        oled.setFont(u8g2_font_helvB10_tf);
-        drawCentered(44, "WiFi...");
-
-        oled.sendBuffer();
-
-        Serial.println("[WiFi] Connecting...");
-
-        
-    
-        WiFi.disconnect(true);
-        delay(500);
-
-        WiFi.begin(ssid, password);
-
-        unsigned long t0 = millis();
-
-        while ((millis() - t0) < 10000)
-        {
-            if (WiFi.status() == WL_CONNECTED)
-            {
-                ledManager.setState(LED_CONNECTED);
-
-                Serial.println("[WiFi] Connected");
-
-                Serial.println("WiFi OK");
-                Serial.print("IP: ");
-                Serial.println(WiFi.localIP());
-                
-                return true;
-            }
-
-            delay(250);
-            Serial.print(".");
-        }
-
-        Serial.println();
-        Serial.println("[WiFi] Retry");
-
-        oled.clearBuffer();
-
-        oled.setFont(u8g2_font_helvB12_tf);
-        drawCentered(20, "OpenRadio32");
-
-        oled.setFont(u8g2_font_helvB10_tf);
-        drawCentered(44, "A ligar...");
-
-        oled.sendBuffer();
-
-        delay(2000);
-    }
-
-    return false;
-}
 
 void splitStreamTitle()
 {
@@ -789,10 +720,39 @@ oled.sendBuffer();
 
     encoder.begin(ENC_A, ENC_B, ENC_SW);
 
-    // =========================================================
-// Wi-Fi
+/// =========================================================
+// Wi-Fi / First Run
 // =========================================================
-connectWiFi();
+
+// ==========================================================
+// TESTE FIRST RUN - RESET TEMPORÁRIO DO WI-FI
+// ==========================================================
+
+//Preferences resetPrefs;
+
+//resetPrefs.begin("wifi", false);
+//resetPrefs.clear();
+//resetPrefs.end();
+
+//Serial.println("[TESTE] Credenciais Wi-Fi apagadas.");
+
+if (!wifiManager.begin())
+{
+    Serial.println();
+    Serial.println("========================================");
+    Serial.println(" OpenRadio32 em modo de configuração");
+    Serial.println("========================================");
+    Serial.println();
+    Serial.println("Ligue-se à rede Wi-Fi OpenRadio32-XXXX");
+    Serial.println("e abra http://192.168.4.1");
+    Serial.println();
+
+    while (true)
+    {
+        wifiManager.loop();
+        delay(10);
+    }
+}
 
 Serial.println();
 Serial.println("WiFi OK");

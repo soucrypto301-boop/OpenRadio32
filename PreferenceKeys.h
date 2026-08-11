@@ -15,4 +15,7 @@
 #define PREF_WEATHER_TIME    "weatherTime"
 #define PREF_MARKET_TIME     "marketTime"
 
+#define PREF_WIFI_SSID       "ssid"
+#define PREF_WIFI_PASSWORD   "password"
+
 #endif

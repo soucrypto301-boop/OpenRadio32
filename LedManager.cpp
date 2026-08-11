@@ -257,12 +257,41 @@ void LedManager::setVU(uint8_t level)
     if (sensitiveLevel > 255)
         sensitiveLevel = 255;
 
+        // Serial.printf("[VU] level=%d sensitive=%d\n", level, sensitiveLevel);
+
     // --------------------------------------------------
     // Aplicar brilho definido pelo utilizador
     // --------------------------------------------------
 
     uint16_t vuBrightness =
         (sensitiveLevel * userBrightness) / 255;
+
+    // --------------------------------------------------
+    // Definir cor conforme o nível VU
+    // --------------------------------------------------
+
+    uint8_t r;
+    uint8_t g;
+    uint8_t b;
+
+    if (sensitiveLevel < 179)
+{
+    r = 0;
+    g = 255;
+    b = 0;
+}
+else if (sensitiveLevel < 230)
+{
+    r = 255;
+    g = 180;
+    b = 0;
+}
+else
+{
+    r = 255;
+    g = 0;
+    b = 0;
+}
 
     // ==================================================
     // RGB DA PLACA - GPIO 48
@@ -276,11 +305,7 @@ void LedManager::setVU(uint8_t level)
     {
         strip.setPixelColor(
             i,
-            strip.Color(
-                currentR,
-                currentG,
-                currentB
-            )
+            strip.Color(r, g, b)
         );
     }
 
@@ -300,11 +325,7 @@ void LedManager::setVU(uint8_t level)
         {
             ledBar.setPixelColor(
                 i,
-                ledBar.Color(
-                    currentR,
-                    currentG,
-                    currentB
-                )
+                ledBar.Color(r, g, b)
             );
         }
 
