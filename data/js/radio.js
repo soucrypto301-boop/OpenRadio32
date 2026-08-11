@@ -591,10 +591,12 @@ updateRadioSettings(settings);
     editStationManager.init();
 
     // Carregar lista de estações do ESP32
-const response = await fetch("/api/stations");
-const stations = await response.json();
+    const response = await fetch("/api/stations");
+    const stations = await response.json();
 
-    await loadStations();
+    console.log("Stations API:", stations);
+
+    importStations(stations);
 
     renderStationList();
     renderStationSelectorList();

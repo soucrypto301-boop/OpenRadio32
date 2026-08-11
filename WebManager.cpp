@@ -581,12 +581,13 @@ server.on("/api/weather/settings", HTTP_GET,
                 json += ",";
 
             json += "{";
-            json += "\"id\":" + String(i) + ",";
-            json += "\"name\":\"" + String(stations[i].name) + "\"";
-            json += "}";
+json += "\"id\":" + String(i) + ",";
+json += "\"name\":\"" + String(stations[i].name) + "\",";
+json += "\"url\":\"" + String(stations[i].url) + "\"";
+json += "}";
         }
 
-        json += "]";
+            json += "]";
 
         request->send(200, "application/json", json);
     });
