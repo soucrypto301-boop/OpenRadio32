@@ -1,6 +1,6 @@
 #include "Stations.h"
 
-Station stations[] =
+extern const Station defaultStations[] =
 {
     {
         "TSF",
@@ -83,5 +83,5 @@ Station stations[] =
     }
 };
 
-const int stationCount =
-sizeof(stations) / sizeof(stations[0]);
+extern const int defaultStationCount =
+    sizeof(defaultStations) / sizeof(defaultStations[0]);

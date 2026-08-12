@@ -7,6 +7,7 @@
 #include "Weather.h"
 #include "Markets.h"
 #include "LedManager.h"
+#include <ArduinoJson.h>
 
 
 
@@ -50,6 +51,8 @@ extern bool ntpServiceOK;
 void drawScreen();
 
 void connectStation();
+
+bool loadStationsFromLittleFS();
 
 WebManager webManager;
 
@@ -635,6 +638,234 @@ json += "}";
 
         request->send(200, "text/plain", "OK");
     });
+
+    // ==========================================================
+// Stations API (POST)
+// Gravar nova lista no LittleFS
+// ==========================================================
+
+server.on(
+    "/api/stations",
+    HTTP_POST,
+    [](AsyncWebServerRequest *request)
+    {
+        // O corpo JSON é recebido no callback abaixo.
+    },
+    nullptr,
+    [](AsyncWebServerRequest *request,
+       uint8_t *data,
+       size_t len,
+       size_t index,
+       size_t total)
+    {
+        static String body;
+
+        if (index == 0)
+        {
+            body = "";
+            body.reserve(total);
+        }
+
+        body += String(
+            reinterpret_cast<char *>(data),
+            len
+        );
+
+        if (index + len != total)
+            return;
+
+        Serial.println("[Stations] POST recebido.");
+        Serial.print("[Stations] Tamanho JSON: ");
+        Serial.println(body.length());
+
+        // --------------------------------------------------
+        // Validar JSON
+        // --------------------------------------------------
+
+        JsonDocument doc;
+
+        DeserializationError error =
+            deserializeJson(doc, body);
+
+        if (error)
+        {
+            Serial.print(
+                "[Stations] ERRO JSON: "
+            );
+
+            Serial.println(
+                error.c_str()
+            );
+
+            request->send(
+                400,
+                "text/plain",
+                "JSON inválido"
+            );
+
+            return;
+        }
+
+        JsonArray stationsJson =
+            doc["stations"].as<JsonArray>();
+
+        if (stationsJson.isNull())
+        {
+            Serial.println(
+                "[Stations] ERRO: array 'stations' não encontrado."
+            );
+
+            request->send(
+                400,
+                "text/plain",
+                "Array stations não encontrado"
+            );
+
+            return;
+        }
+
+        // --------------------------------------------------
+        // Validar quantidade
+        // --------------------------------------------------
+
+        if (stationsJson.size() == 0)
+        {
+            request->send(
+                400,
+                "text/plain",
+                "Lista de estações vazia"
+            );
+
+            return;
+        }
+
+        if (stationsJson.size() > MAX_STATIONS)
+        {
+            request->send(
+                400,
+                "text/plain",
+                "Demasiadas estações"
+            );
+
+            return;
+        }
+
+        // --------------------------------------------------
+        // Validar cada estação
+        // --------------------------------------------------
+
+        for (JsonObject station : stationsJson)
+        {
+            const char *name =
+                station["name"];
+
+            const char *url =
+                station["url"];
+
+            if (!name || !url ||
+                strlen(name) == 0 ||
+                strlen(url) == 0)
+            {
+                request->send(
+                    400,
+                    "text/plain",
+                    "Estação inválida"
+                );
+
+                return;
+            }
+        }
+
+        // --------------------------------------------------
+        // Gravar novo stations.json
+        // --------------------------------------------------
+
+        File file =
+            LittleFS.open(
+                "/stations.json",
+                "w"
+            );
+
+        if (!file)
+        {
+            Serial.println(
+                "[Stations] ERRO: não foi possível abrir stations.json para escrita."
+            );
+
+            request->send(
+                500,
+                "text/plain",
+                "Erro ao abrir stations.json"
+            );
+
+            return;
+        }
+
+        size_t written =
+            serializeJson(
+                doc,
+                file
+            );
+
+        file.close();
+
+        if (written == 0)
+        {
+            Serial.println(
+                "[Stations] ERRO: gravação falhou."
+            );
+
+            request->send(
+                500,
+                "text/plain",
+                "Erro ao gravar stations.json"
+            );
+
+            return;
+        }
+
+        Serial.print(
+            "[Stations] stations.json gravado: "
+        );
+
+        Serial.print(
+            written
+        );
+
+        Serial.println(
+            " bytes."
+        );
+
+        // --------------------------------------------------
+        // Recarregar imediatamente a lista em RAM
+        // --------------------------------------------------
+
+        if (!loadStationsFromLittleFS())
+        {
+            Serial.println(
+                "[Stations] ERRO ao recarregar lista."
+            );
+
+            request->send(
+                500,
+                "text/plain",
+                "Lista gravada mas não foi possível carregar"
+            );
+
+            return;
+        }
+
+        Serial.println(
+            "[Stations] Nova lista ativa."
+        );
+
+        request->send(
+            200,
+            "text/plain",
+            "OK"
+        );
+    }
+);
 
 // ==========================================================
 // Lighting Settings API (GET)

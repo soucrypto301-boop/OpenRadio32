@@ -1,15 +1,15 @@
 #ifndef STATIONS_H
 #define STATIONS_H
 
-
-
 struct Station
 {
     const char *name;
     const char *url;
 };
 
-extern Station stations[];
-extern const int stationCount;
+#define MAX_STATIONS 50
+
+extern Station stations[MAX_STATIONS];
+extern int stationCount;
 
 #endif

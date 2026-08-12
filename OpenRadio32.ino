@@ -23,6 +23,8 @@
 
 #include "WifiManager.h"
 
+#include "StationStorage.h"
+
 //==================================================
 // OpenRadio32 v0.2
 //==================================================
@@ -706,7 +708,6 @@ songScroll.setFonts(
 songScroll.setArea(0, 128);
 
 // Texto inicial
-stationScroll.setText("Teste");
 
     oled.clearBuffer();
 
@@ -829,12 +830,6 @@ audio.setVolume(volume);
 currentStation = prefs.getInt("station", 0);
 selectedStation = currentStation;
 
-// Liga à estação
-connectStation();
-
-// Atualiza o OLED
-drawScreen();
-
 ledManager.setState(LED_BOOT);
 
 Serial.println("ANTES do WebManager");
@@ -842,6 +837,15 @@ Serial.println("ANTES do WebManager");
 webManager.begin();
 
 Serial.println("DEPOIS do WebManager");
+
+// Carrega a lista de emissoras do LittleFS
+loadStationsFromLittleFS();
+
+// Agora a lista já existe e podemos ligar à estação guardada
+connectStation();
+
+// Atualiza o OLED
+drawScreen();
 
 }    
 void loop()

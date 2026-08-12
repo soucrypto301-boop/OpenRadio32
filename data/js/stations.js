@@ -13,50 +13,97 @@ const STORAGE_KEY = "OpenRadio32_Stations";
 // Save stations
 // ------------------------------------------------------
 
-function saveStations() {
+async function saveStations() {
 
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(stations)
-    );
+    try {
 
+        const response = await fetch(
+            "/api/stations",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    stations: stations
+                })
+            }
+        );
+
+        if (!response.ok) {
+
+            console.error(
+                "[Stations] Erro ao gravar no ESP32:",
+                response.status
+            );
+
+            return false;
+        }
+
+        console.log(
+            "[Stations] Lista gravada no LittleFS."
+        );
+
+        return true;
+
+    } catch (error) {
+
+        console.error(
+            "[Stations] Erro de comunicação com ESP32:",
+            error
+        );
+
+        return false;
+    }
 }
 
+
+    
 // ------------------------------------------------------
 // Load stations
 // ------------------------------------------------------
 
 export async function loadStations() {
 
-    
+    try {
 
-    const savedStations = localStorage.getItem(STORAGE_KEY);
+        const response = await fetch(
+            "/api/stations",
+            {
+                method: "GET",
+                cache: "no-store"
+            }
+        );
 
-    if (savedStations) {
+        if (!response.ok) {
 
-        stations = JSON.parse(savedStations);
+            throw new Error(
+                "HTTP " + response.status
+            );
+        }
 
-        // Garante que existe sempre uma estação selecionada
+        stations = await response.json();
+
         if (!selectedStationId && stations.length > 0) {
             selectedStationId = stations[0].id;
         }
 
-        return;
+        console.log(
+            "[Stations] Lista carregada do ESP32."
+        );
 
+    } catch (error) {
+
+        console.error(
+            "[Stations] Erro ao carregar do ESP32:",
+            error
+        );
+
+        stations = [];
+
+        selectedStationId = null;
     }
-
-    const response = await fetch("/api/stations");
-
-    stations = await response.json();
-
-    saveStations();
-
-    if (!selectedStationId && stations.length > 0) {
-        selectedStationId = stations[0].id;
-    }
-
 }
-
 // ------------------------------------------------------
 // Return stations
 // ------------------------------------------------------

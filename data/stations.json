@@ -1,0 +1,68 @@
+{
+  "stations": [
+    {
+      "name": "TSF",
+      "url": "http://directo.tsf.pt:8181/tsfdirecto.mp3"
+    },
+    {
+      "name": "FIP HiFi",
+      "url": "https://icecast.radiofrance.fr/fip-hifi.aac"
+    },
+    {
+      "name": "Oceano FM",
+      "url": "http://playerservices.streamtheworld.com/api/livestream-redirect/OCEANPACIFIC_SC"
+    },
+    {
+      "name": "LM Radio",
+      "url": "https://edge.iono.fm/xice/392_medium.mp3"
+    },
+    {
+      "name": "Comercial",
+      "url": "https://stream-icy.bauermedia.pt/comercial.aac"
+    },
+    {
+      "name": "Linn Jazz",
+      "url": "http://radio.linn.co.uk:8000/autodj"
+    },
+    {
+      "name": "Groove Salad",
+      "url": "https://ice2.somafm.com/groovesalad-128-mp3"
+    },
+    {
+      "name": "Antena 1",
+      "url": "http://radiocast.rtp.pt/antena180a.mp3"
+    },
+    {
+      "name": "Antena 2",
+      "url": "http://radiocast.rtp.pt/antena280a.mp3"
+    },
+    {
+      "name": "Antena 3",
+      "url": "http://radiocast.rtp.pt/antena380a.mp3"
+    },
+    {
+      "name": "RDPi",
+      "url": "https://radiocast.rtp.pt/rdpint80a.mp3"
+    },
+    {
+      "name": "Smooth FM",
+      "url": "https://stream-icy.bauermedia.pt/smooth.aac"
+    },
+    {
+      "name": "RFM",
+      "url": "https://20073.live.streamtheworld.com/RFM_SC"
+    },
+    {
+      "name": "RFM Teste",
+      "url": "https://23603.live.streamtheworld.com/RFMAAC.aac"
+    },
+    {
+      "name": "Oxigénio",
+      "url": "http://cast.oxigenio.fm:8000/oxigenio"
+    },
+    {
+      "name": "Radio Paradise",
+      "url": "https://stream.radioparadise.com/mp3-128"
+    }
+  ]
+}
