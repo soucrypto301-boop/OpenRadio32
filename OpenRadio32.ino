@@ -67,6 +67,7 @@ ScrollManager stationScroll;
 ScrollManager artistScroll;
 ScrollManager songScroll;
 ScrollManager cityScroll;
+ScrollManager marketPriceScroll;
 
 //--------------- Audio ----------------
 
@@ -312,6 +313,90 @@ void drawArrowDown(int x, int y)
                       x + 6, y);
 }
 
+String formatMarketPrice(float price)
+{
+    char raw[32];
+
+    // ------------------------------------------------------
+    // Preços >= 1 USD
+    // Mostrar no máximo 2 casas decimais.
+    // ------------------------------------------------------
+
+    if (price >= 1.0f)
+    {
+        snprintf(raw, sizeof(raw), "%.2f", price);
+    }
+    else
+    {
+        // --------------------------------------------------
+        // Preços muito pequenos.
+        // Manter 8 casas para não perder informação.
+        // --------------------------------------------------
+
+        snprintf(raw, sizeof(raw), "%.8f", price);
+    }
+
+    String value = String(raw);
+
+    // ------------------------------------------------------
+    // Remover zeros finais apenas nos preços >= 1
+    // ------------------------------------------------------
+
+    if (price >= 1.0f)
+    {
+        while (value.endsWith("0"))
+            value.remove(value.length() - 1);
+
+        if (value.endsWith("."))
+            value.remove(value.length() - 1);
+    }
+
+    // ------------------------------------------------------
+    // Separar parte inteira e decimal
+    // ------------------------------------------------------
+
+    int decimalPos = value.indexOf('.');
+
+    String integerPart;
+    String decimalPart;
+
+    if (decimalPos >= 0)
+    {
+        integerPart = value.substring(0, decimalPos);
+        decimalPart = value.substring(decimalPos + 1);
+    }
+    else
+    {
+        integerPart = value;
+        decimalPart = "";
+    }
+
+    // ------------------------------------------------------
+    // Separador internacional de milhares: ","
+    // ------------------------------------------------------
+
+    String formattedInteger = "";
+
+    int len = integerPart.length();
+
+    for (int i = 0; i < len; i++)
+    {
+        if (i > 0 && ((len - i) % 3 == 0))
+            formattedInteger += ",";
+
+        formattedInteger += integerPart[i];
+    }
+
+    // ------------------------------------------------------
+    // Separador decimal internacional: "."
+    // ------------------------------------------------------
+
+    if (decimalPart.length() > 0)
+        return formattedInteger + "." + decimalPart + " USD";
+
+    return formattedInteger + " USD";
+}
+
 void drawMarketsCard()
 {
     oled.clearBuffer();
@@ -337,26 +422,10 @@ Serial.println(market.change24h, 4);
     snprintf(marketTitle, sizeof(marketTitle), "%s", market.symbol.c_str());
     drawCentered(12, marketTitle);
 
-    oled.setFont(u8g2_font_helvB14_tf);
+    String priceText = formatMarketPrice(market.price);
 
-    char priceText[20];
-
-if (market.price >= 1000.0f)
-{
-    snprintf(priceText, sizeof(priceText), "%.0f USD", market.price);
-}
-else if (market.price >= 1.0f)
-{
-    snprintf(priceText, sizeof(priceText), "%.2f USD", market.price);
-}
-else
-{
-    snprintf(priceText, sizeof(priceText), "%.4f USD", market.price);
-}
-
-drawCentered(36, priceText);
-
-    oled.setFont(u8g2_font_helvB10_tf);
+    marketPriceScroll.setText(priceText);
+    marketPriceScroll.draw(36);
 
     char changeText[20];
 
@@ -692,6 +761,15 @@ cityScroll.setFonts(
 cityScroll.setArea(42, 68);
 
 stationScroll.setArea(0, 128);
+
+marketPriceScroll.begin(&oled);
+
+marketPriceScroll.setFonts(
+    u8g2_font_helvB14_tf,
+    u8g2_font_helvB10_tf
+);
+
+marketPriceScroll.setArea(0, 128);
 
 // Artista
 artistScroll.begin(&oled);
