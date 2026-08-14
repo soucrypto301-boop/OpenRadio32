@@ -1,0 +1,12 @@
+# Arduino build output
+build/
+
+# Editor / Theia
+.theia/
+
+# Generated LittleFS image
+littlefs.bin
+
+# Local backup / tool binary
+littlefs_stable_backup.bin
+mklittlefs.bin
