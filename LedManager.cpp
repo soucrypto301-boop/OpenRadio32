@@ -149,6 +149,16 @@ void LedManager::red()
 
 void LedManager::green()
 {
+    // O modo Breathing mantém sempre a sua própria cor.
+    // Chamadas externas a green() não podem sobrescrevê-la.
+    if (currentMode == MODE_BREATH)
+    {
+        currentR = 32;
+        currentG = 224;
+        currentB = 192;
+        return;
+    }
+
     setColor(0, 255, 0);
 }
 
@@ -358,6 +368,11 @@ void LedManager::setMode(LedMode mode)
 
         case MODE_BREATH:
         {
+            // Cor do efeito Breathing: verde-água
+            currentR = 32;
+            currentG = 224;
+            currentB = 192;
+
             brightness = userBrightness;
 
             increasing = false;
