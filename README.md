@@ -1,4 +1,4 @@
-﻿# ðŸ“» OpenRadio32
+# 📻 OpenRadio32
 
 
 
@@ -22,37 +22,37 @@ The project combines Internet Radio playback, station metadata, weather informat
 
 
 
-## âœ¨ Features
+## ✨ Features
 
 
 
-- ðŸ“» Internet Radio
+- 📻 Internet Radio
 
-- ðŸŒ WiFi connectivity
+- 🌐 WiFi connectivity
 
-- ðŸŽµ Station metadata / Now Playing
+- 🎵 Station metadata / Now Playing
 
-- â†”ï¸ Smart scrolling
+- ↔️ Smart scrolling
 
-- ðŸŒ¤ï¸ Weather information
+- 🌤️ Weather information
 
-- â‚¿ Cryptocurrency Markets
+- ₿ Cryptocurrency Markets
 
-- ðŸ’¡ Configurable RGB / LED lighting
+- 💡 Configurable RGB / LED lighting
 
-- ðŸ–¥ï¸ OLED display
+- 🖥️ OLED display
 
-- ðŸŽ›ï¸ Rotary encoder control
+- 🎛️ Rotary encoder control
 
-- ðŸŒ Web Control Center
+- 🌐 Web Control Center
 
-- ðŸ“± PWA foundation
+- 📱 PWA foundation
 
-- ðŸ’¾ LittleFS storage
+- 💾 LittleFS storage
 
-- âš™ï¸ Preferences
+- ⚙️ Preferences
 
-- ðŸ•’ NTP time synchronization
+- 🕒 NTP time synchronization
 
 
 
@@ -60,7 +60,7 @@ The project combines Internet Radio playback, station metadata, weather informat
 
 
 
-## ðŸ§  Architecture
+## 🧠 Architecture
 
 
 
@@ -102,7 +102,7 @@ This allows the firmware to operate independently of the WebUI.
 
 
 
-## ðŸ”Œ Hardware
+## 🔌 Hardware
 
 
 
@@ -138,7 +138,7 @@ The current hardware platform is based on:
 
 |---:|---|---|
 
-| GPIO 4 | LED Bar DATA | WS2812 â€” 8 LEDs |
+| GPIO 4 | LED Bar DATA | WS2812 — 8 LEDs |
 
 | GPIO 5 | I2S BCLK | PCM5102A |
 
@@ -164,7 +164,7 @@ The current hardware platform is based on:
 
 
 
-## ðŸ–¼ï¸ Hardware
+## 🖼️ Hardware
 
 
 
@@ -196,11 +196,11 @@ More detailed hardware documentation is available here:
 
 
 
-ðŸ‘‰ [Hardware Documentation](docs/hardware/README.md)
+👉 [Hardware Documentation](docs/hardware/README.md)
 
 
 
-ðŸ‘‰ [GPIO Pinout](docs/hardware/pinout.md)
+👉 [GPIO Pinout](docs/hardware/pinout.md)
 
 
 
@@ -208,7 +208,7 @@ More detailed hardware documentation is available here:
 
 
 
-## ðŸ—ºï¸ Development
+## 🗺️ Development
 
 
 
@@ -216,7 +216,7 @@ The project roadmap is maintained in:
 
 
 
-ðŸ‘‰ [ROADMAP.md](ROADMAP.md)
+👉 [ROADMAP.md](ROADMAP.md)
 
 
 
@@ -228,7 +228,7 @@ OpenRadio32 is under active development, with the firmware and WebUI evolving to
 
 
 
-## ðŸ“ Project Structure
+## 📁 Project Structure
 
 
 
@@ -236,54 +236,54 @@ OpenRadio32 is under active development, with the firmware and WebUI evolving to
 
 OpenRadio32/
 
-â”œâ”€â”€ OpenRadio32.ino
+├── OpenRadio32.ino
 
-â”œâ”€â”€ EncoderManager.*
+├── EncoderManager.*
 
-â”œâ”€â”€ LedManager.*
+├── LedManager.*
 
-â”œâ”€â”€ Markets.*
+├── Markets.*
 
-â”œâ”€â”€ ScrollManager.*
+├── ScrollManager.*
 
-â”œâ”€â”€ Stations.*
+├── Stations.*
 
-â”œâ”€â”€ StationStorage.*
+├── StationStorage.*
 
-â”œâ”€â”€ Weather.*
+├── Weather.*
 
-â”œâ”€â”€ WeatherIcons.*
+├── WeatherIcons.*
 
-â”œâ”€â”€ WebManager.*
+├── WebManager.*
 
-â”œâ”€â”€ WifiManager.*
+├── WifiManager.*
 
-â”œâ”€â”€ PreferenceKeys.h
+├── PreferenceKeys.h
 
-â”œâ”€â”€ Defaults.h
+├── Defaults.h
 
-â”œâ”€â”€ data/
+├── data/
 
-â”‚   â”œâ”€â”€ css/
+│   ├── css/
 
-â”‚   â”œâ”€â”€ js/
+│   ├── js/
 
-â”‚   â”œâ”€â”€ views/
+│   ├── views/
 
-â”‚   â””â”€â”€ stations.json
+│   └── stations.json
 
-â”œâ”€â”€ docs/
+├── docs/
 
-â”‚   â””â”€â”€ hardware/
+│   └── hardware/
 
-â”‚       â”œâ”€â”€ photos/
+│       ├── photos/
 
-â”‚       â”œâ”€â”€ README.md
+│       ├── README.md
 
-â”‚       â”œâ”€â”€ pinout.md
+│       ├── pinout.md
 
-â”‚       â””â”€â”€ wiring-diagram.png
+│       └── wiring-diagram.png
 
-â””â”€â”€ ROADMAP.md
+└── ROADMAP.md
 
 
